@@ -8,7 +8,7 @@ description: Use first for browser or desktop UI tasks on fleet Macs, including 
 ## 1. Where
 
 Resolve a named machine with `darma hosts <nickname>`; otherwise use the current
-machine (`darma whoami`). “Rolly's browser” means Rolly's GUI session, not a
+machine (`darma whoami`). Deniz's MacBook Pro is the laptop he works on: drive its screen only when he names it for the task, never to search for a signed-in profile. Look on the agent Macs, and when the session you need exists only there, ask him. “Rolly's browser” means Rolly's GUI session, not a
 preview tab on this computer. Use the printed SSH login; never guess it.
 
 For an agent on another Mac, prefer its allowed T3 linked environment so its

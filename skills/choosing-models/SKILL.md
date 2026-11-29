@@ -22,6 +22,17 @@ Pick the cheapest model whose intelligence and taste fit the task, then the firs
 | Grok 4.7 | 4.5 | 5 | 7.5 | Rounds out thinking and diversifies opinions. Useful for challenging taste and design and injecting creativity. Efforts: high, low. |
 | Luna 6 | 3.5 | 3 | 1.5 | Cheapest tasks. Efforts: max, xhigh, high, medium, low. |
 
+**Claude pause (Deniz, 2026-11-29): "after the code writing is done for the 1.32 ios build (and any connected backend work).. lets pause using claude for the next 3 days and focus on neon / sol / astra, with deepseek builders, as our main distribution".**
+- **Until the 1.32 code freeze:** Claude may still write 1.32 iOS code and its connected backend. All other work uses the models below from now on.
+- **For 3 days after the freeze:** start no Claude model (Opus, Fable, Sonnet, Haiku) for any delegate, council, judge, consult, overseer or builder. The 1.32 lead dates the freeze in handoffs/chief-of-staff-2026-11-20/inbox/eng.md.
+  - Gemini 4 Neon does analysis, review and multi-file work.
+  - Sol 6.2 writes code.
+  - Astra 6.2 does hard review and the overseer's role.
+  - DeepSeek V4.1 builds bounded code through OpenCode.
+  - Grok 4.7 and Muse round out councils.
+  - A thread already running on Claude moves to one of these at the freeze (`t3_thread_configure`), except the chief-of-staff thread.
+- During the pause, Codex models (Sol, Astra) are open to everything, not only Robin.
+
 Codex models are reserved for Robin for now; use Opus 5.5, Neon or DeepSeek for everything else.
 
 Neon and Hydrogen have provisional intelligence scores informed by [Artificial Analysis](https://artificialanalysis.ai/providers/google), Neon's raised on Deniz's word. Their taste and subscription cost scores are Deniz's ratings. Use Carbon for a second opinion on web design or when prior runs show it suits the workload. Use Argon when prior runs favor it on that workload.

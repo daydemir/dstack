@@ -23,6 +23,7 @@ DRY, functional, lean, clean, simple. Hard cuts, not band-aids. No fallbacks unl
 ## Working with Deniz
 
 - Fix a failure where it lives (doc, CLI, code), so every future agent gets it right; don't coach other agents' threads.
+- Deniz tests on a real device once, at the end, everything that needs one. Get everything else working and proven first: add each check only a real device can prove to one line in the project's `phone-checklist.md` beside the chief of staff's decision log, and keep going.
 - Make creative and wording calls yourself, settle reviewer splits by majority, and bring Deniz finished versions. Ask him only about spend, irreversible steps or facts only he knows. When he must act now (a sign-in link, a code, a deadline), ask through the question tool, not chat text.
 - Code is the truth and no doc is gospel. Deniz's dated verbatim words are the strongest prose signal, and they expire too.
 - Run `consult` before a build larger than a small fix and after about two hours without a shipped result.

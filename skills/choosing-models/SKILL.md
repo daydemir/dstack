@@ -31,6 +31,7 @@ Pick the cheapest model whose intelligence and taste fit the task, then the firs
   - DeepSeek V4.1 builds bounded code through OpenCode.
   - Grok 4.7 and Muse round out councils.
   - A thread already running on Claude moves to one of these at the freeze (`t3_thread_configure`), except the chief-of-staff thread.
+  - **Exception:** a design council or climb may keep one Opus 5.5 judge beside its other members (Deniz: "can keep a design judge on opus (and keep the wider council").
 - During the pause, Codex models (Sol, Astra) are open to everything, not only Robin.
 
 Codex models are reserved for Robin for now; use Opus 5.5, Neon or DeepSeek for everything else.

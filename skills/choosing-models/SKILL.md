@@ -30,7 +30,7 @@ Pick the cheapest model whose intelligence and taste fit the task, then the firs
   - Astra 6.2 does hard review and the overseer's role.
   - DeepSeek V4.1 builds bounded code through OpenCode.
   - Grok 4.7 and Muse round out councils.
-  - A thread running on Claude moves to one of these now (`t3_thread_configure`), except the chief-of-staff thread.
+  - Every unsettled thread on Claude moves to one of these now (`t3_thread_configure`), except the chief-of-staff thread. That includes idle, completed and snoozed threads, because a wake, child result or message restarts them on Claude. To find them, list with `includeSubagents` and `settled: false`, and don't filter by status.
   - **Exception:** a design council or climb may keep one Opus 5.5 judge beside its other members (Deniz: "can keep a design judge on opus (and keep the wider council").
 - During the pause, Codex models (Sol, Astra) are open to everything, not only Robin.
 

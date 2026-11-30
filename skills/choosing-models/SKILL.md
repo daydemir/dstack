@@ -26,6 +26,7 @@ Pick the cheapest model whose intelligence and taste fit the task, then the firs
 - **Started early (Deniz, 2026-11-30 05:38Z): "no more claude code agents ... this is for the next 3 days".** The pause runs now through 2026-12-03 05:40Z and covers the unfinished 1.32 code too.
 - **Until then:** start no Claude model (Opus, Fable, Sonnet, Haiku) for any delegate, council, judge, consult, overseer or builder.
   - Gemini 4 Neon does analysis, review and multi-file work.
+  - **Neon unavailable until about 2026-12-03 07:00Z** (Antigravity "Individual quota reached", seen 2026-11-30 08:06Z and 18:45Z). Until then, give its work to Astra 6.2 (review, analysis, writing) or Sol 6.2 (multi-file code); a Neon delegate fails at once.
   - Sol 6.2 writes code.
   - Astra 6.2 does hard review and the overseer's role.
   - DeepSeek V4.1 builds bounded code through OpenCode.

@@ -22,18 +22,7 @@ Pick the cheapest model whose intelligence and taste fit the task, then the firs
 | Grok 4.7 | 4.5 | 5 | 7.5 | Rounds out thinking and diversifies opinions. Useful for challenging taste and design and injecting creativity. Efforts: high, low. |
 | Luna 6 | 3.5 | 3 | 1.5 | Cheapest tasks. Efforts: max, xhigh, high, medium, low. |
 
-**Claude pause (Deniz, 2026-11-29): "after the code writing is done for the 1.32 ios build (and any connected backend work).. lets pause using claude for the next 3 days and focus on neon / sol / astra, with deepseek builders, as our main distribution".**
-- **Started early (Deniz, 2026-11-30 05:38Z): "no more claude code agents ... this is for the next 3 days".** The pause runs now through 2026-12-03 05:40Z and covers the unfinished 1.32 code too.
-- **Until then:** start no Claude model (Opus, Fable, Sonnet, Haiku) for any delegate, council, judge, consult, overseer or builder.
-  - Gemini 4 Neon does analysis, review and multi-file work.
-  - **Neon unavailable until about 2026-12-03 07:00Z** (Antigravity "Individual quota reached", seen 2026-11-30 08:06Z and 18:45Z). Until then, give its work to Astra 6.2 (review, analysis, writing) or Sol 6.2 (multi-file code); a Neon delegate fails at once.
-  - Sol 6.2 writes code.
-  - Astra 6.2 does hard review and the overseer's role.
-  - DeepSeek V4.1 builds bounded code through OpenCode.
-  - Grok 4.7 and Muse round out councils.
-  - Every unsettled thread on Claude moves to one of these now (`t3_thread_configure`), except the chief-of-staff thread. That includes idle, completed and snoozed threads, because a wake, child result or message restarts them on Claude. To find them, list with `includeSubagents` and `settled: false`, and don't filter by status.
-  - **Exception:** a design council or climb may keep one Opus 5.5 judge beside its other members (Deniz: "can keep a design judge on opus (and keep the wider council").
-- During the pause, Codex models (Sol, Astra) are open to everything, not only Robin.
+**Neon unavailable until about 2026-12-03 07:00Z** (Antigravity "Individual quota reached", seen 2026-11-30 08:06Z and 18:45Z): until then give its work to Opus 5.5; a Neon delegate fails at once.
 
 Codex models are reserved for Robin for now; use Opus 5.5, Neon or DeepSeek for everything else.
 

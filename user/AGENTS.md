@@ -20,6 +20,8 @@ When writing, changing, or reviewing code:
 
 DRY, functional, lean, clean, simple. Hard cuts, not band-aids. No fallbacks unless explicitly asked. Fail fast. Compile-time type safe. CLI-driven (core logic in CLIs, UI on top, use CLI to make sure everything works end to end with tests before building any UI). No loose strings. Minimize global mutable state, side effects, nil checks, force-unwraps. Changes should simplify, not complicate. Less code, while maintaining readability, is always better. Strict type safe enums for choices. When we stumble on a potential bug or recurring waste, root it out where it lives instead of stepping around it or adding a service, job or review step.
 
+Build code changes through the `deepseek-delegator` skill: you plan, brief and review, DeepSeek writes the code, and work too hard for it goes to the next model `choosing-models` names.
+
 ## Working with Deniz
 
 - Fix a failure where it lives (doc, CLI, code), so every future agent gets it right; don't coach other agents' threads.

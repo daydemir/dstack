@@ -24,6 +24,6 @@ Pick the cheapest model whose intelligence and taste fit the task, then the firs
 
 **Neon unavailable until about 2026-12-03 07:00Z** (Antigravity "Individual quota reached", seen 2026-11-30 08:06Z and 18:45Z): until then give its work to Opus 5.5; a Neon delegate fails at once.
 
-Codex models are reserved for Robin for now; use Opus 5.5, Neon or DeepSeek for everything else.
+Conserve Claude (Deniz, 2026-12-02): run every agent that neither makes risky strategic decisions nor writes production code on Sol 6.2. That covers research, measurement, console and ops chores, phone-pass triage, judging panels, reviews of non-production work and docs. Claude models plan and review production code, make strategic or risky calls, and give taste-critical verdicts; DeepSeek writes the code (`deepseek-delegator`).
 
 Neon and Hydrogen have provisional intelligence scores informed by [Artificial Analysis](https://artificialanalysis.ai/providers/google), Neon's raised on Deniz's word. Their taste and subscription cost scores are Deniz's ratings. Use Carbon for a second opinion on web design or when prior runs show it suits the workload. Use Argon when prior runs favor it on that workload.

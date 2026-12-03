@@ -9,7 +9,7 @@ Log to `inbox/<your thread>.md` beside the chief of staff's decision log (projec
 
 A scheduled run that finds nothing new leaves the file as it is and ends in one line.
 
-Message another thread only when it must act now: a review, a gate, a blocker on its work. Put FYIs and status in its inbox file instead, since every message wakes that thread and reopens it if it was settled.
+Get reviews, gates and checks from your own subagents (`delegate_task`), never by handing work to another top-level thread. Message another top-level thread only when the user asks you to, or to send it a blocker on its own work. Put FYIs and status in its inbox file instead, since every message wakes that thread and reopens it if it was settled.
 
 Settle your thread whenever nothing you started is still running, even mid-goal; a child's completion, a schedule or a message reopens it. A schedule you create ends each run the same way.
 

@@ -5,7 +5,7 @@ description: Hand simple code work to DeepSeek through T3 while Opus plans, orch
 
 # DeepSeek delegator
 
-Opus plans, orchestrates and reviews; DeepSeek does the simple code work, so Claude tokens go to thinking. Work too hard for DeepSeek goes to Neon (when T3 can run it), per `choosing-models`. You never edit files yourself: your own tools are `delegate_task`, reading files, `git diff` / `git status`, and running the repo's tests. Skip `orchestrator_capabilities`: the target is known.
+Opus plans, orchestrates and reviews; DeepSeek does the simple code work, so Claude tokens go to thinking. Work too hard for DeepSeek goes to Neon (when T3 can run it), per `choosing-models`. Never hand iOS app code to DeepSeek: Opus writes it itself, because a shipped binary can't be fixed instantly; backend and web code still come here. You never edit files yourself: your own tools are `delegate_task`, reading files, `git diff` / `git status`, and running the repo's tests. Skip `orchestrator_capabilities`: the target is known.
 
 DeepSeek target: `{providerInstanceId: "opencode", model: "deploy/deepseek-ai/deepseek-v4.1-flash-1017", options: {variant: "high"}}`, `mode: "wait"`, `timeoutMs: 3600000`. Each call starts with no memory, so every brief carries the repo path, everything it needs, and the rule to read and write only inside that repo.
 

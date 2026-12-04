@@ -9,7 +9,7 @@ Log to `inbox/<your thread>.md` beside the chief of staff's decision log (projec
 
 A scheduled run that finds nothing new leaves the file as it is and ends in one line.
 
-Start everything you need (research, consults, reviews, builds, checks) as your own `delegate_task` subagent; open a top-level thread (`create_threads`, `t3_thread_launch`) only when the user asks. Message another top-level thread only when the user asks you to, or to send it a blocker on its own work. Put FYIs and status in its inbox file instead, since every message wakes that thread and reopens it if it was settled.
+Everything you start (research, consults, reviews, builds, checks) is your own `delegate_task` subagent; open a top-level thread (`create_threads`, `t3_thread_launch`) only when the user asks. Message another top-level thread only when the user asks you to, or to send it a blocker on its own work. Put FYIs and status in its inbox file instead, since every message wakes that thread and reopens it if it was settled.
 
 Settle your thread whenever nothing you started is still running, even mid-goal; a child's completion, a schedule or a message reopens it. A schedule you create ends each run the same way.
 

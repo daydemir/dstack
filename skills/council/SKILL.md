@@ -89,7 +89,7 @@ darma t3 run --instance <account> --model <slug> --effort <effort> \
 
 It prints `{"result": PATH}`; PATH and `PATH.meta.json` (provider, model,
 session) are temporary, so read them at once. Exit 1 with
-`ROBIN_SUBSCRIPTION_LIMIT:<provider>:<kind>` is a usage limit; exit 2 is any
+`SUBSCRIPTION_LIMIT:<provider>:<kind>` is a usage limit; exit 2 is any
 other failure. Use a fresh run for each independent review or recheck.
 
 If `darma t3 run`, the second provider's T3 instance or its subscription login is

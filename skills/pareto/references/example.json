@@ -1,0 +1,20 @@
+{
+  "title": "Example · choose a processing engine",
+  "description": "Illustrative data, not a benchmark. Same hypothetical workload for all completed configurations.",
+  "source": "Synthetic fixture",
+  "metrics": [
+    {"id":"cost","label":"Cost","unit":"USD/task","direction":"min","scale":"log","format":"currency"},
+    {"id":"quality","label":"Quality","unit":"/10","direction":"max","scale":"linear","format":"number"},
+    {"id":"time","label":"Latency","unit":"s","direction":"min","scale":"linear","format":"number"}
+  ],
+  "defaults":{"x":"cost","y":"quality","objectives":["cost","quality","time"]},
+  "rows":[
+    {"id":"a","label":"A · baseline","group":"Baseline","status":"complete","values":{"cost":0.30,"quality":9,"time":8},"note":"Illustrative."},
+    {"id":"b","label":"B · optimized","group":"Optimized","status":"complete","values":{"cost":0.08,"quality":8,"time":3},"note":"Illustrative."},
+    {"id":"c","label":"C · budget","group":"Optimized","status":"complete","values":{"cost":0.01,"quality":5,"time":7},"note":"Illustrative."},
+    {"id":"d","label":"D · redundant","group":"Baseline","status":"complete","values":{"cost":0.60,"quality":7,"time":15},"note":"Dominated by B."},
+    {"id":"e","label":"E · fast","group":"Optimized","status":"complete","values":{"cost":0.25,"quality":7,"time":1},"note":"Dominated in cost/quality, but fastest."},
+    {"id":"f","label":"F · pending","group":"Optimized","status":"partial","values":{"cost":0.005,"quality":null,"time":2},"note":"No quality result. Excluded from frontier."},
+    {"id":"g","label":"G · estimated","group":"Optimized","status":"estimated","values":{"cost":0.004,"quality":10,"time":0.5},"note":"Estimated only. Excluded from frontier."}
+  ]
+}

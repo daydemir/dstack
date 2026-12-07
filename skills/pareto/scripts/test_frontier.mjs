@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const root = new URL('../', import.meta.url);
+const data = JSON.parse(fs.readFileSync(new URL('references/example.json', root), 'utf8'));
+const html = fs.readFileSync(new URL('assets/tradespace.html', root), 'utf8');
+const core = html.split('<script id="trade-app">')[1].split('const state =')[0];
+const context = vm.createContext({document:{getElementById:()=>({textContent:JSON.stringify(data)})}});
+vm.runInContext(core, context);
+const run = expr=>JSON.parse(vm.runInContext('JSON.stringify('+expr+')',context));
+assert.deepEqual(run('[...frontier(D.rows,["cost","quality"])]'), ['a','b','c']);
+assert.deepEqual(run('[...frontier(D.rows,["cost","quality","time"])]'), ['a','b','c','e']);
+assert.deepEqual(run('[...frontier(D.rows,["cost","time"])]'), ['b','c','e']);
+assert.deepEqual(run('[...frontier(D.rows,["quality"])]'), ['a']);
+assert.deepEqual(run('[...frontier(D.rows,[])]'), []);
+assert.deepEqual(run('[...frontier([...D.rows,{...D.rows[0],id:"tie"}],["cost","quality"])]'), ['a','b','c','tie']);
+assert.deepEqual(run('[...frontier(D.rows.filter(r=>passes(r,{groups:new Set(groups),statuses:new Set(statuses),thresholds:{quality:8}})),["cost","quality"])]'), ['a','b']);
+assert.deepEqual(run('[...frontier([{...D.rows[0],values:{...D.rows[0].values,quality:null}}],["quality"])]'), []);
+console.log('PASS: pairwise and N-objective fronts, mixed directions, ties, incomplete/missing eligibility, thresholds');

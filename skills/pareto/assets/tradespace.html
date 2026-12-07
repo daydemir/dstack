@@ -153,6 +153,143 @@ tr.excluded td:first-child{color:var(--ts-faint)}
   #row-thresholds{grid-template-columns:minmax(0,1fr)}
   th,td{padding:7px 5px}
 }
+
+/* Decision-first layout */
+body.standalone{padding:24px;max-width:1240px;margin:0 auto}
+.ts-head{border-bottom:0;margin-bottom:16px;padding-bottom:0}
+h1{font-size:clamp(23px,3vw,31px);letter-spacing:-.04em}
+.ts-desc{max-width:80ch;line-height:1.55}
+.ts-src{margin-top:4px}
+.axes{gap:8px 12px;padding:8px 0;border-top:1px solid var(--ts-line)}
+select,button{font-size:12px}
+select{min-height:36px}
+button{min-height:32px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.quick{gap:6px}
+.frow>span.lead{font-family:var(--ts-sans);letter-spacing:.025em;font-size:11px}
+.chip{min-height:32px;font-size:12px}
+.active-filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.active-filters:empty{display:none}
+.active-filters button{border-color:var(--ts-accent);color:var(--ts-fg);background:color-mix(in srgb,var(--ts-accent) 9%,transparent)}
+.decision{margin:12px 0 4px;padding:12px 0;border-top:1px solid var(--ts-line);border-bottom:1px solid var(--ts-line)}
+.decision-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.decision-head h2,.compare-header h2,.table-heading h2{font-size:15px;letter-spacing:-.01em;margin:0;font-weight:650}
+.decision-head span{font-size:12px;color:var(--ts-muted)}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choice{padding:10px 12px;text-align:left;border-radius:7px;border:1px solid var(--ts-line);white-space:normal;min-height:76px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-content:center}
+.choice .eyebrow{font-size:11px;letter-spacing:.02em;font-weight:600;color:var(--ts-muted)}
+.choice .value{font-size:19px;font-weight:650;grid-row:1/3;grid-column:2;font-variant-numeric:tabular-nums;color:var(--ts-fg)}
+.choice .value small{display:block;font-size:10px;font-weight:500;color:var(--ts-muted);text-align:right;margin-top:2px}
+.choice .name{font-weight:600;line-height:1.35;color:var(--ts-fg)}
+.choice .other{font-size:11px;color:var(--ts-muted);grid-column:1/-1}
+.decision-note{font-size:12px;color:var(--ts-muted);margin:8px 0 0}
+.plot-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 0;font-size:12px;color:var(--ts-muted)}
+.plot-head label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.plot-head input{accent-color:var(--ts-accent);width:16px;height:16px}
+.chart-wrap{border-bottom:1px solid var(--ts-grid)}
+.axis-t,.axis-title{font-size:12px}
+.front-label{font-size:11px}
+.constraint-line{stroke:var(--ts-warn);stroke-width:1.6;stroke-dasharray:4 4;pointer-events:none}
+.constraint-text{fill:var(--ts-warn);font:600 10px var(--ts-sans);paint-order:stroke;stroke:var(--ts-bg);stroke-width:3px;pointer-events:none}
+.overlap{font:600 10px var(--ts-sans);fill:var(--ts-fg);paint-order:stroke;stroke:var(--ts-bg);stroke-width:3px;pointer-events:none}
+.counts{margin:12px 0 6px}
+.legend{margin-bottom:12px}
+.legend .line{position:relative}
+.legend .line:after{content:"";position:absolute;left:7px;top:-4px;width:6px;height:6px;border-radius:50%;border:1px solid var(--ts-accent);background:var(--ts-bg)}
+.legend .constraint{width:19px;border-top:2px dashed var(--ts-warn)}
+.inspector{background:color-mix(in srgb,var(--ts-fg) 3%,transparent);padding:12px;border:1px solid var(--ts-line);border-radius:7px;margin:12px 0}
+.ins-head h2{font-size:16px;line-height:1.3}
+.ins-head .meta{font-size:12px}
+.ins-actions{display:flex;gap:6px;flex-shrink:0}
+.ins-close{min-width:32px;min-height:32px;font-size:20px}
+.ins-grid{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px 14px}
+.ins-m{font-size:12px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:1px;align-items:start}
+.ins-m span:first-child{overflow-wrap:break-word}
+.ins-m span:last-child{text-align:left;white-space:normal;overflow-wrap:break-word;font-weight:650}
+.ins-note{font-size:13px;line-height:1.45}
+.ins-why{font-size:12px;color:var(--ts-muted);margin:10px 0 0}
+.overlap-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;font-size:12px}
+.overlap-list:empty{display:none}
+.compare{margin:12px 0;padding:12px 0;border-block:1px solid var(--ts-line)}
+.compare[hidden]{display:none}
+.compare-header,.table-heading{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:8px}
+.compare-intro{margin:0 0 8px;font-size:12px;color:var(--ts-muted)}
+.compare-scroll{overflow:auto}
+.compare-table{table-layout:fixed;min-width:0;font-size:12px;width:100%}
+.compare-table th,.compare-table td{white-space:normal;text-align:left;overflow-wrap:anywhere;padding:8px;vertical-align:top}
+.compare-table th:first-child,.compare-table td:first-child{min-width:0;width:26%;color:var(--ts-muted)}
+.compare-table th{font-size:12px;text-transform:none;letter-spacing:0;position:static}
+.compare-table .best{color:var(--ts-ok);font-weight:650;background:color-mix(in srgb,var(--ts-ok) 9%,transparent)}
+.compare-table .delta{display:block;font-size:10px;color:var(--ts-muted);font-weight:400}
+.compare-table .remove{display:block;margin-top:5px;min-height:26px;padding:3px 7px;font-size:11px}
+.compare-table .out{display:block;color:var(--ts-warn);font-size:11px}
+.table-heading{margin-top:15px}
+.table-heading p{font-size:12px;color:var(--ts-muted);margin:0}
+.table-wrap{max-height:380px;border-top:1px solid var(--ts-line)}
+#table{table-layout:auto;min-width:0}
+#table th:first-child,#table td:first-child{min-width:180px;max-width:270px;position:sticky;left:0;z-index:1;background:var(--ts-bg)}
+#table thead th:first-child{z-index:3}
+#table .name-cell{display:flex;align-items:center;gap:6px}
+#table .name-content{min-width:0;flex:1}
+#table .name-content .full-name{font-weight:550;overflow-wrap:anywhere}
+#table .name-content .sub-name{display:block;font-size:11px;color:var(--ts-muted)}
+#table .row-compare{padding:3px 7px;min-width:30px;min-height:30px;font-size:16px;border-radius:5px;flex-shrink:0}
+#table .row-compare[aria-pressed=true]{background:color-mix(in srgb,var(--ts-accent) 13%,transparent);border-color:var(--ts-accent)}
+#table th,#table td{font-size:12px}
+#table td{padding-block:9px}
+#table th{font-size:11px;letter-spacing:0;text-transform:none}
+#table tr.sel td:first-child,#table tr.hover td:first-child{background:color-mix(in srgb,var(--ts-accent) 10%,var(--ts-bg))}
+#table .primary-metric{font-weight:600}
+#table .badge{font-size:10px}
+#table .status-col{font-size:11px}
+#table .extra-metric{font-weight:400}
+#table .mobile-only{display:none}
+#mobile-columns{display:none}
+@media(max-width:600px){
+  body.standalone{padding:12px}
+  .decision-head{align-items:flex-start;flex-wrap:wrap}
+  .choices{gap:6px}
+  .choice{padding:9px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:98px}
+  .choice .value{font-size:17px}.choice .value small{display:inline;font-size:10px;margin-left:5px}
+  .choice .name{font-size:12px}
+  .choice .other{font-size:11px}
+  .axis-ctl select{max-width:calc(50vw - 54px)}
+  .inspector{padding:10px}
+  .ins-head h2{font-size:14px}
+  .ins-actions{flex-direction:column;align-items:stretch}
+  .ins-actions button{min-height:36px}
+  .plot-head{font-size:11px}
+  #mobile-columns{display:inline-block;min-height:34px}
+  #table:not(.all-columns){width:100%;table-layout:fixed}
+  #table:not(.all-columns) th:first-child,#table:not(.all-columns) td:first-child{min-width:0;width:46%;font-size:12px}
+  #table:not(.all-columns) .status-col,#table:not(.all-columns) .extra-metric{display:none}
+  #table:not(.all-columns) .primary-metric{width:27%;white-space:normal;overflow-wrap:anywhere;font-size:12px}
+  #table:not(.all-columns) .primary-metric button{white-space:normal}
+  #table .row-compare{font-size:14px;min-width:26px;min-height:32px;padding:3px}
+  #table .name-cell{gap:3px}
+  #table .row-dot{display:none}
+  .table-wrap{max-height:430px}
+  .compare-table th,.compare-table td{padding:6px 4px;font-size:11px}
+  .compare-table th:first-child,.compare-table td:first-child{width:25%}
+}
+
+
+.plot-actions{display:flex;align-items:center;gap:10px}
+.plot-actions button{padding:5px 9px;border-radius:5px;white-space:nowrap}
+.objectives-note{font-size:11px;color:var(--ts-muted);margin:0 0 10px;line-height:1.5}
+.table-views{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:12px;color:var(--ts-muted)}
+.table-views button{border-radius:5px;min-height:32px}
+.table-views button[aria-pressed=true]{border-color:var(--ts-accent);color:var(--ts-fg)}
+#compare-ends{margin-left:auto;white-space:nowrap;border-radius:5px}
+.decision-head button[hidden]{display:none}
+@media(max-width:600px){
+ .plot-head{flex-wrap:wrap;align-items:flex-start;gap:4px}
+ .plot-actions{gap:12px}
+ .plot-actions button{min-height:34px}
+ .table-views span{width:100%}
+ .table-views button{font-size:11px;min-height:34px;padding:4px 8px}
+ .decision-head #compare-ends{margin:0;min-height:34px}
+}
 </style>
 </head>
 <body>
@@ -186,6 +323,8 @@ tr.excluded td:first-child{color:var(--ts-faint)}
     </div>
   </details>
 
+  <div id="active-filters" class="active-filters" aria-label="Active constraints"></div>
+  <div class="plot-head"><span>Trade space · <span id="plot-description"></span></span><div class="plot-actions"><button id="complete-only" type="button" aria-pressed="false">Complete only</button><label><input id="fit-visible" type="checkbox"> Fit visible</label></div></div>
   <div class="chart-wrap" id="chart-wrap">
     <svg id="chart" role="group" aria-label="Trade space chart" height="330"></svg>
     <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
@@ -193,17 +332,36 @@ tr.excluded td:first-child{color:var(--ts-faint)}
 
   <div class="counts" id="counts" aria-live="polite"></div>
   <div class="legend" id="legend"></div>
+  <p class="objectives-note" id="objectives-note"></p>
+
+  <section class="decision" aria-label="Decision summary">
+    <div class="decision-head"><h2>Decision lens</h2><span id="decision-count"></span><button id="compare-ends" type="button" hidden>Compare ends</button></div>
+    <div class="choices" id="choices"></div>
+    <p class="decision-note" id="decision-note"></p>
+  </section>
 
   <section class="inspector" id="inspector" aria-label="Row inspector" tabindex="-1" hidden>
     <div class="ins-head">
       <div><h2 id="ins-title"></h2><p class="meta" id="ins-meta"></p></div>
-      <button type="button" class="ins-close" id="ins-close" aria-label="Close inspector">×</button>
+      <div class="ins-actions"><button type="button" id="ins-compare" aria-pressed="false">Compare</button><button type="button" class="ins-close" id="ins-close" aria-label="Close inspector">×</button></div>
     </div>
     <div class="ins-grid" id="ins-grid"></div>
+    <p class="ins-why" id="ins-why"></p>
+    <div class="overlap-list" id="overlap-list"></div>
     <p class="ins-note" id="ins-note"></p>
     <div class="ins-links" id="ins-links"></div>
   </section>
 
+  <section id="compare" class="compare" aria-label="Comparison shortlist" hidden>
+    <div class="compare-header"><h2>Compare <span id="compare-count"></span></h2><button id="compare-clear" type="button">Clear comparison</button></div>
+    <p class="compare-intro">First option is the reference. Green marks the best value among compared complete configurations. Partial, estimated and reference results remain visible but cannot win. Deltas are raw units (percentage points for percentages).</p>
+    <div class="compare-scroll"><table id="compare-table" class="compare-table"></table></div>
+  </section>
+  <div class="table-heading"><div><h2>Configurations</h2><p>Click a row or point to inspect; + to compare up to three.</p></div><button type="button" id="mobile-columns" aria-pressed="false">All metrics</button></div>
+  <div class="table-views" role="group" aria-label="Table rows">
+    <span>Show in table</span><button id="table-all" type="button" aria-pressed="true">All</button><button id="table-pair" type="button" aria-pressed="false">2-axis front</button><button id="table-nd" type="button" aria-pressed="false">Selected-objective front</button>
+  </div>
+  <div id="compare-live" class="sr" role="status" aria-live="polite"></div>
   <div class="table-wrap" id="table-wrap">
     <table id="table"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
   </div>
@@ -224,11 +382,12 @@ const num = (r,k) => r.values[k] ?? null;
 const valid = (r,k) => num(r,k)!==null && (M[k].scale!=='log'||num(r,k)>0);
 const eligible = (r,ks) => r.status==='complete' && ks.every(k=>valid(r,k));
 const score = (r,k) => num(r,k)*(M[k].direction==='max'?1:-1);
+const dominates=(a,b,keys)=>keys.every(k=>score(a,k)>=score(b,k))&&keys.some(k=>score(a,k)>score(b,k));
 function frontier(rows, keys) {
   if (!keys.length) return new Set();
   const candidates = rows.filter(r=>eligible(r,keys));
   return new Set(candidates.filter(a=>!candidates.some(b=>a!==b &&
-    keys.every(k=>score(b,k)>=score(a,k)) && keys.some(k=>score(b,k)>score(a,k))
+    dominates(b,a,keys)
   )).map(r=>r.id));
 }
 function passes(row,state) {
@@ -237,9 +396,13 @@ function passes(row,state) {
       (M[k].direction==='max'?num(row,k)>=t:num(row,k)<=t));
 }
 const state = {x:D.defaults.x,y:D.defaults.y,groups:new Set(groups),statuses:new Set(statuses),
-  thresholds:{},objectives:new Set(D.defaults.objectives),color:'',size:'',sort:D.defaults.y,
+  thresholds:{},objectives:new Set(D.defaults.objectives),color:'',size:'',sort:D.defaults.y,fit:false,pins:[],allColumns:false,tableMode:"all",
   ascending:M[D.defaults.y].direction==='min',selected:null};
 const options = new URLSearchParams(location.search);
+if(!getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim())document.body.classList.add('standalone');
+state.fit=options.get('fit')==='1';
+if(['all','pair','nd'].includes(options.get('table')))state.tableMode=options.get('table');
+try{const pins=JSON.parse(options.get('pins')||'[]');if(Array.isArray(pins))state.pins=[...new Set(pins.filter(id=>D.rows.some(r=>r.id===id)))].slice(0,3);}catch{}
 for (const k of ['x','y','color','size','sort']) {
   const v=options.get(k); if (v && (v in M || (k==='sort' && ['label','status'].includes(v)))) state[k]=v;
 }
@@ -258,7 +421,7 @@ function syncUrl() {
   for(const k of ['x','y','color','size','sort']) if(state[k]) q.set(k,state[k]);
   for(const [k,all] of [['groups',groups],['statuses',statuses]])if(state[k].size!==all.length)q.set(k,JSON.stringify([...state[k]]));
   q.set('objectives',JSON.stringify([...state.objectives]));
-  q.set('thresholds',JSON.stringify(state.thresholds));q.set('asc',state.ascending?'1':'0');
+  q.set('thresholds',JSON.stringify(state.thresholds));q.set('asc',state.ascending?'1':'0');if(state.fit)q.set('fit','1');if(state.tableMode!=='all')q.set('table',state.tableMode);if(state.pins.length)q.set('pins',JSON.stringify(state.pins));
   // Some inline viewers sandbox history; the standalone file still supports shareable state.
   try {history.replaceState(null,'','?'+q.toString());} catch {}
 }
@@ -273,11 +436,12 @@ const svg=(tag,attrs={},text)=>{
   for(const [k,v] of Object.entries(attrs)) e.setAttribute(k,v);
   if(text!==undefined)e.textContent=text;return e;
 };
-function fmt(k,v,axis=false){
+function fmt(k,v,axis=false,units=!axis){
   if(v===null||v===undefined)return '—';
-  const m=M[k],digits=Math.abs(v)<.01&&v!==0?5:Math.abs(v)<1?3:Math.abs(v)<10?2:1;
-  const n=v!==0 && Math.abs(v)<0.00001?v.toExponential(2):new Intl.NumberFormat('en-US',{maximumFractionDigits:digits}).format(v);
-  return m.format==='currency'?'$'+n:m.format==='percent'?n+'%':n+(axis?'':' '+m.unit);
+  const m=M[k];
+  let n=Math.abs(v)<0.00001&&v!==0?(axis?v.toExponential(1):String(v)):new Intl.NumberFormat('en-US',{maximumSignificantDigits:axis?4:21}).format(v);
+  if(m.format==='percent'&&v!==100&&Number(n.replaceAll(',',''))===100)n=String(v);
+  return m.format==='currency'?'$'+n:m.format==='percent'?n+'%':n+(units?' '+m.unit:'');
 }
 const direction=k=>M[k].direction==='max'?'↑':'↓';
 function populateSelect(id,blank,field){
@@ -314,35 +478,60 @@ function updateControls(){
     const input=el('input',{type:'number',step:'any','aria-label':m.label+' threshold',placeholder:'Any',
       value:state.thresholds[m.id]??''});
     const vals=[...new Set(D.rows.map(r=>num(r,m.id)).filter(v=>v!==null))].sort((a,b)=>m.direction==='max'?a-b:b-a);
-    const indexFor=()=>{if(!(m.id in state.thresholds))return 0;const i=vals.findIndex(v=>m.direction==='max'?v>=state.thresholds[m.id]:v<=state.thresholds[m.id]);return i<0?vals.length:i+1;};
-    const range=el('input',{type:'range',min:0,max:vals.length,step:1,value:indexFor(),'aria-label':m.label+' threshold slider'});
+    const worst=vals[0]??0,min=Math.min(...vals, worst),max=Math.max(...vals,worst);
+    const thresholdText=()=>m.id in state.thresholds?(m.direction==='max'?'At least ':'At most ')+fmt(m.id,state.thresholds[m.id]):'Any value; no threshold set.';
+    const help=el('span',{class:'sr',id:'threshold-help-'+D.metrics.indexOf(m),text:thresholdText()});
+    // Keep native slider value in metric units, not the index of an observed value.
+    // Pointer movement snaps to observed values; arrows traverse those values.
+    const range=el('input',{type:'range',min,max,step:'any',dir:m.direction==='min'?'rtl':'ltr',value:state.thresholds[m.id]??worst,
+      'aria-label':m.label+' threshold slider','aria-describedby':help.id,'aria-valuetext':thresholdText()});
+    range.disabled=vals.length<2;
     const b=el('button',{type:'button',text:'×','aria-label':'Clear '+m.label+' threshold'});
-    b.disabled=!(m.id in state.thresholds);
     const row=el('div',{class:'thr'+(m.id in state.thresholds?' on':'')},[
-      el('span',{class:'tname',text:m.label,title:m.label+' · '+m.unit}),range,el('span',{text:m.direction==='max'?'≥':'≤'}),input,b]);
+      el('span',{class:'tname',text:m.label,title:m.label+' · '+m.unit}),range,el('span',{text:m.direction==='max'?'≥':'≤'}),input,b,help]);
+    const sync=()=>{
+      range.value=state.thresholds[m.id]??worst;
+      help.textContent=thresholdText();range.setAttribute('aria-valuetext',thresholdText());
+      b.disabled=!(m.id in state.thresholds);row.classList.toggle('on',!b.disabled);
+    };
+    const setThreshold=v=>{if(v===undefined)delete state.thresholds[m.id];else state.thresholds[m.id]=v;input.value=v??'';sync();draw();};
     input.addEventListener('input',()=>{
       if(input.value==='')delete state.thresholds[m.id];
       else if(Number.isFinite(input.valueAsNumber))state.thresholds[m.id]=input.valueAsNumber;
-      range.value=indexFor();b.disabled=!(m.id in state.thresholds);row.classList.toggle('on',!b.disabled);draw();
+      sync();draw();
     });
     range.addEventListener('input',()=>{
-      const i=Number(range.value);if(i===0)delete state.thresholds[m.id];else state.thresholds[m.id]=vals[i-1];
-      input.value=state.thresholds[m.id]??'';b.disabled=i===0;row.classList.toggle('on',i!==0);draw();
+      const v=Number(range.value);
+      const closest=vals.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a,worst);
+      setThreshold(closest);
     });
-    b.addEventListener('click',()=>{delete state.thresholds[m.id];input.value='';range.value=0;b.disabled=true;row.classList.remove('on');draw();});
+    range.addEventListener('keydown',e=>{
+      if(!['ArrowRight','ArrowUp','ArrowLeft','ArrowDown','Home','End'].includes(e.key))return;
+      e.preventDefault();
+      if(e.key==='Home'){setThreshold(undefined);return;}
+      if(e.key==='End'){setThreshold(vals.at(-1));return;}
+      const forward=e.key==='ArrowRight'||e.key==='ArrowUp',current=state.thresholds[m.id];
+      if(current===undefined){if(forward)setThreshold(vals[0]);return;}
+      const better=v=>m.direction==='max'?v>current:v<current;
+      const worse=v=>m.direction==='max'?v<current:v>current;
+      if(forward){const next=vals.find(better);if(next!==undefined)setThreshold(next);}
+      else setThreshold([...vals].reverse().find(worse));
+    });
+    b.addEventListener('click',()=>setThreshold(undefined));
+    sync();
     th.append(row);
   }
 }
 function reset(){
-  state.groups=new Set(groups);state.statuses=new Set(statuses);state.thresholds={};updateControls();draw();
+  state.groups=new Set(groups);state.statuses=new Set(statuses);state.thresholds={};state.tableMode='all';updateControls();draw();
 }
-const rawDomain=k=>{
-  const vs=D.rows.filter(r=>valid(r,k)).map(r=>num(r,k));
+const rawDomain=(k,rows=D.rows)=>{
+  const vs=rows.filter(r=>valid(r,k)).map(r=>num(r,k));
   return vs.length?[Math.min(...vs),Math.max(...vs)]:M[k].scale==='log'?[1,10]:[0,1];
 };
 function makeScale(k,lowPx,highPx){
   const m=M[k],log=m.scale==='log',transform=log?Math.log10:v=>v,inverse=log?v=>10**v:v=>v;
-  const raw=rawDomain(k);let lo=transform(raw[0]),hi=transform(raw[1]);
+  const raw=rawDomain(k,state.fit&&plotRows.length?plotRows:D.rows);let lo=transform(raw[0]),hi=transform(raw[1]);
   const pad=(hi-lo || (log?1:Math.max(1,Math.abs(lo))))*.09;lo-=pad;hi+=pad;
   if(!log&&raw[0]>=0)lo=Math.max(0,lo);
   const step=(hi-lo)/5, magnitude=10**Math.floor(Math.log10(step));
@@ -354,7 +543,7 @@ function makeScale(k,lowPx,highPx){
     if(ticks.length>7){const stride=Math.ceil(ticks.length/6);const fewer=ticks.filter((_,i)=>i%stride===0);ticks.splice(0,ticks.length,...fewer);}
   }else for(let v=Math.ceil(lo/nice)*nice;v<=hi+1e-9;v+=nice)ticks.push(inverse(v));
   const at=v=>{const t=(transform(v)-lo)/(hi-lo);return lowPx+(highPx-lowPx)*(m.direction==='max'?t:1-t);};
-  return {at,ticks};
+  return {at,ticks,contains:v=>Number.isFinite(transform(v))&&transform(v)>=lo&&transform(v)<=hi};
 }
 function ratio(k,r){
   if(!valid(r,k))return null;
@@ -369,15 +558,25 @@ function pointColor(r){
   return 'hsl(218 68% '+(78-47*t)+'%)';
 }
 function pointRadius(r){const t=state.size?ratio(state.size,r):null;return t===null?5.5:Math.sqrt(16+105*t);}
-let plotRows=[],visibleRows=[],front2=new Set(),frontN=new Set(),positions=new Map();
+let plotRows=[],visibleRows=[],front2=new Set(),frontN=new Set(),positions=new Map(),lastTrigger=null,tipSuppressed=false;
+function labelShort(label,max=32){
+  if(label.length<=max)return label;
+  const sep=label.lastIndexOf(' · ');
+  if(sep>0){const tail=label.slice(sep+3),space=max-tail.length-3;
+    if(space>=4){const head=label.slice(0,sep);return (head.length<=space?head:head.slice(0,space-1)+'…')+' · '+tail;}}
+  const a=Math.floor((max-1)*.5);return label.slice(0,a)+'…'+label.slice(-(max-1-a));
+}
+const colocated=r=>plotRows.filter(p=>num(p,state.x)===num(r,state.x)&&num(p,state.y)===num(r,state.y));
 const tip=$('tooltip'),chart=$('chart'),inspector=$('inspector');
 function showTip(r) {
+  if(tipSuppressed)return;
   const pos=positions.get(r.id); if(!pos)return;
   tip.replaceChildren(el('div',{class:'tt-h',text:r.label}),
     el('div',{class:'tt-r',text:r.group+' · '+r.status}));
   for(const k of new Set([state.x,state.y,...state.objectives])){
     tip.append(el('div',{class:'tt-r'},[M[k].label,el('b',{text:fmt(k,num(r,k))})]));
   }
+  if(colocated(r).length>1)tip.append(el('div',{class:'tt-r',text:colocated(r).length+' configurations at this point · click to inspect'}));
   if(front2.has(r.id)||frontN.has(r.id))tip.append(el('div',{class:'tt-r',text:[front2.has(r.id)?'2D frontier':'',frontN.has(r.id)?'Selected-objective frontier':''].filter(Boolean).join(' · ')}));
   tip.hidden=false;
   const w=$('chart-wrap').clientWidth;
@@ -403,14 +602,25 @@ function updateInspector(){
   $('ins-meta').textContent=[r.group,r.status,front2.has(r.id)?'2D frontier':null,frontN.has(r.id)?'Selected-objective frontier':null].filter(Boolean).join(' · ');
   $('ins-grid').replaceChildren(...D.metrics.map(m=>el('div',{class:'ins-m'},[
     el('span',{text:m.label}),el('span',{text:fmt(m.id,num(r,m.id))})])));
+  const objectives=[...state.objectives],eligibleRows=visibleRows.filter(p=>eligible(p,objectives));
+  const blockers=eligible(r,objectives)&&objectives.length?eligibleRows.filter(p=>dominates(p,r,objectives)):[];
+  $('ins-why').textContent=r.status!=='complete'?'Not frontier-eligible: '+r.status+' result.':!objectives.length?'No selected objectives.':!eligible(r,objectives)?'Not frontier-eligible: selected objective measurement missing.':blockers.length?'Dominated on selected objectives by '+blockers.slice(0,3).map(p=>p.label).join('; ')+(blockers.length>3?' and '+(blockers.length-3)+' more.':'.'):'No visible complete option is as good on every selected objective and strictly better on one.';
+  const ties=colocated(r).filter(p=>p.id!==r.id);
+  $('overlap-list').replaceChildren();
+  if(ties.length){$('overlap-list').append(el('span',{text:'Same plotted point:'}));for(const p of ties){const b=el('button',{type:'button',text:p.label});b.addEventListener('click',()=>selectRow(p.id));$('overlap-list').append(b);}}
+  updatePinButton($('ins-compare'),r.id,true);
   $('ins-note').textContent=r.note||'';
   $('ins-links').replaceChildren();
   for(const link of r.links||[]){const url=safeLink(link.url);if(url)$('ins-links').append(el('a',{href:url,target:'_blank',rel:'noopener noreferrer',text:link.label}));}
   const audio=safeLink(r.audio);
   if(audio)$('ins-links').append(el('audio',{src:audio,controls:'',preload:'none','aria-label':'Audio evidence'}));
 }
-function selectRow(id){hideTip();state.selected=state.selected===id?null:id;updateInspector();}
-function dismiss(){hideTip();state.selected=null;updateInspector();}
+function selectRow(id,trigger=null){
+  hideTip();state.selected=state.selected===id?null:id;lastTrigger=trigger;updateInspector();
+  if(trigger&&state.selected)inspector.focus();
+}
+function dismiss(restore=false){tipSuppressed=true;hideTip();state.selected=null;updateInspector();if(restore&&lastTrigger?.isConnected){lastTrigger.focus();hideTip();}lastTrigger=null;}
+
 function drawChart(){
   hideTip();chart.replaceChildren();positions=new Map();
   const W=Math.max(240,$('chart-wrap').clientWidth),H=330,P={l:58,r:18,t:21,b:48};
@@ -423,6 +633,12 @@ function drawChart(){
   for(const v of y.ticks){
     const py=y.at(v);chart.append(svg('line',{x1:P.l,y1:py,x2:W-P.r,y2:py,class:'tick'}),
       svg('text',{x:P.l-7,y:py+3,'text-anchor':'end',class:'axis-t'},fmt(state.y,v,true)));
+  }
+  for(const [k,scale,horizontal] of [[state.x,x,false],[state.y,y,true]]){
+    const v=state.thresholds[k];if(v===undefined||!scale.contains(v))continue;
+    const pos=scale.at(v);
+    chart.append(svg('line',horizontal?{x1:P.l,y1:pos,x2:W-P.r,y2:pos,class:'constraint-line'}:{x1:pos,y1:P.t,x2:pos,y2:H-P.b,class:'constraint-line'}));
+    chart.append(svg('text',horizontal?{x:W-P.r-4,y:pos-5,'text-anchor':'end',class:'constraint-text'}:{x:pos+4,y:P.t+10,class:'constraint-text'},(M[k].direction==='min'?'≤ ':'≥ ')+fmt(k,v,false,false)));
   }
   chart.append(svg('path',{d:'M'+P.l+' '+P.t+'V'+(H-P.b)+'H'+(W-P.r),class:'axisline',fill:'none'}));
   const axisName=k=>M[k].label+' · '+M[k].unit+(M[k].scale==='log'?' · log':'')+' · '+direction(k)+' better';
@@ -442,55 +658,141 @@ function drawChart(){
     if(r.status==='complete')g.append(svg('circle',attrs));
     else g.append(svg('rect',{x:cx-rad,y:cy-rad,width:rad*2,height:rad*2,rx:1,fill:'none',stroke:pointColor(r),'stroke-width':2}));
     g.append(svg('circle',{cx,cy,r:Math.max(13,rad+4),fill:'transparent',class:'hit'}));
-    g.addEventListener('pointerenter',()=>showTip(r));g.addEventListener('pointerleave',hideTip);
+    g.addEventListener('pointerenter',()=>showTip(r));g.addEventListener('pointermove',()=>{if(tip.hidden)showTip(r);});g.addEventListener('pointerleave',hideTip);
     g.addEventListener('focus',()=>showTip(r));g.addEventListener('blur',hideTip);
     g.addEventListener('click',()=>selectRow(r.id));
-    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectRow(r.id);}});
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectRow(r.id,g);}});
     chart.append(g);
   }
-  if(W>510){
-    const occupied=[];
-    for(const r of plotRows.filter(r=>front2.has(r.id))){
-      const [cx,cy]=positions.get(r.id),label=r.label.length>28?r.label.slice(0,26)+'…':r.label;
-      const labelW=label.length*5.8;
-      for(const [tx,ty,align] of [[cx+10,cy-12,'start'],[cx-10,cy-12,'end'],[cx+10,cy+18,'start'],[cx-10,cy+18,'end']]){
-        const left=align==='start'?tx:tx-labelW,right=left+labelW;
-        if(left<P.l||right>W-P.r||ty<P.t+7||ty>H-P.b||occupied.some(b=>left<b.right&&right>b.left&&Math.abs(ty-b.y)<15))continue;
-        occupied.push({left,right,y:ty});chart.append(svg('text',{x:tx,y:ty,'text-anchor':align,class:'front-label'},label));break;
-      }
+  const overlapping=new Map();
+  for(const r of plotRows){const pos=positions.get(r.id),key=pos.join(',');if(!overlapping.has(key))overlapping.set(key,[]);overlapping.get(key).push(r);}
+  for(const rs of overlapping.values())if(rs.length>1){const [cx,cy]=positions.get(rs[0].id);chart.append(svg('text',{x:cx+9,y:cy+15,class:'overlap'},'×'+rs.length));}
+  const occupied=[];
+  const pair=plotRows.filter(r=>front2.has(r.id)).sort((a,b)=>positions.get(a.id)[0]-positions.get(b.id)[0]);
+  const priority=[pair[0],pair.at(-1),...pair].filter(Boolean);
+  const seen=new Set(),maxLabels=W>600?8:W>420?5:3;
+  for(const r of priority){
+    if(occupied.length>=maxLabels||seen.has(positions.get(r.id).join(',')))continue;
+    seen.add(positions.get(r.id).join(','));
+    const [cx,cy]=positions.get(r.id),same=colocated(r),label=labelShort(r.label,W>420?32:23)+(same.length>1?' +'+(same.length-1):'');
+    const labelW=label.length*5.9;
+    for(const [tx,ty,align] of [[cx+11,cy-12,'start'],[cx-11,cy-12,'end'],[cx+11,cy+19,'start'],[cx-11,cy+19,'end']]){
+      const left=align==='start'?tx:tx-labelW,right=left+labelW;
+      if(left<P.l||right>W-P.r||ty<P.t+7||ty>H-P.b||occupied.some(b=>left<b.right&&right>b.left&&Math.abs(ty-b.y)<17)||[...positions.values()].some(([px,py])=>px>left-5&&px<right+5&&Math.abs(py-ty)<8))continue;
+      occupied.push({left,right,y:ty});chart.append(svg('text',{x:tx,y:ty,'text-anchor':align,class:'front-label'},label));break;
     }
   }
   if(!plotRows.length)chart.append(svg('text',{x:(P.l+W-P.r)/2,y:H/2,'text-anchor':'middle',class:'axis-title'},'No plottable rows'));
 }
 function drawTable(){
-  const columns=[['label','Configuration'],['status','Status'],...D.metrics.map(m=>[m.id,m.label])];
+  const keys=[state.x,state.y,...D.metrics.map(m=>m.id).filter(k=>k!==state.x&&k!==state.y)];
+  const columns=[['label','Configuration'],...keys.map(k=>[k,M[k].label]),['status','Status']];
+  const colClass=k=>k==='status'?'status-col':k===state.x||k===state.y?'primary-metric':k==='label'?'name-col':'extra-metric';
   const head=el('tr');
   for(const [key,label] of columns){
-    const th=el('th',{scope:'col','aria-sort':state.sort===key?(state.ascending?'ascending':'descending'):'none'});
+    const th=el('th',{scope:'col',class:colClass(key),'aria-sort':state.sort===key?(state.ascending?'ascending':'descending'):'none'});
     const b=el('button',{type:'button',class:'sort',text:label+(state.sort===key?(state.ascending?' ↑':' ↓'):'')});
-    b.addEventListener('click',()=>{state.ascending=state.sort===key?!state.ascending:!(key in M)||M[key].direction==='min';state.sort=key;draw();});
+    b.addEventListener('click',()=>{state.ascending=state.sort===key?!state.ascending:!(key in M)||M[key].direction==='min';state.sort=key;draw();$('thead').querySelectorAll('button')[columns.findIndex(c=>c[0]===key)]?.focus();});
     th.append(b);head.append(th);
   }
   $('thead').replaceChildren(head);
   const value=r=>state.sort in M?num(r,state.sort):r[state.sort];
-  const sorted=[...visibleRows].sort((a,b)=>{
+  const tableRows=visibleRows.filter(r=>state.tableMode==='all'||(state.tableMode==='pair'?front2:frontN).has(r.id));
+  const sorted=[...tableRows].sort((a,b)=>{
     const av=value(a),bv=value(b);if(av===null)return bv===null?0:1;if(bv===null)return -1;
     const diff=typeof av==='number'?av-bv:String(av).localeCompare(bv);return state.ascending?diff:-diff;
   });
   $('tbody').replaceChildren();
   for(const r of sorted){
-    const tr=el('tr',{'data-id':r.id,tabindex:0,class:positions.has(r.id)?'':'excluded'});
-    const dot=el('span',{class:'row-dot'});dot.style.background=groupColor(r.group);dot.title=r.group;const label=el('td',{},[dot,r.label]);
-    if(front2.has(r.id))label.append(el('span',{class:'badge',text:'2D',title:'On plotted two-objective frontier'}));
-    if(frontN.has(r.id))label.append(el('span',{class:'badge on',text:'ND',title:'On selected-objective frontier'}));
-    tr.append(label,el('td',{text:r.status+(positions.has(r.id)?'':' · not plotted')}));
-    for(const m of D.metrics)tr.append(el('td',{text:fmt(m.id,num(r,m.id)),class:num(r,m.id)===null?'na':''}));
+    const tr=el('tr',{'data-id':r.id,tabindex:0,class:positions.has(r.id)?'':'excluded','aria-label':'Inspect '+r.label});
+    const dot=el('span',{class:'row-dot'});dot.style.background=groupColor(r.group);dot.title=r.group;
+    const name=el('div',{class:'name-content'},[el('span',{class:'full-name',text:r.label}),el('span',{class:'sub-name',text:r.group+' · '+r.status+(positions.has(r.id)?'':' · not plotted')})]);
+    if(front2.has(r.id))name.append(el('span',{class:'badge',text:'2D',title:'On plotted two-objective frontier'}));
+    if(frontN.has(r.id))name.append(el('span',{class:'badge on',text:'ND',title:'On selected-objective frontier'}));
+    const pin=el('button',{type:'button',class:'row-compare','data-pin':r.id});updatePinButton(pin,r.id);
+    pin.addEventListener('click',e=>{e.stopPropagation();togglePin(r.id);});
+    pin.addEventListener('keydown',e=>e.stopPropagation());
+    tr.append(el('td',{},[el('div',{class:'name-cell'},[dot,name,pin])]));
+    for(const k of keys)tr.append(el('td',{text:fmt(k,num(r,k)),class:colClass(k)+(num(r,k)===null?' na':'')}));
+    tr.append(el('td',{text:r.status+(positions.has(r.id)?'':' · not plotted'),class:'status-col'}));
     tr.addEventListener('click',()=>selectRow(r.id));
-    tr.addEventListener('pointerenter',()=>showTip(r));tr.addEventListener('pointerleave',hideTip);
+    tr.addEventListener('pointerenter',()=>showTip(r));tr.addEventListener('pointermove',()=>{if(tip.hidden)showTip(r);});tr.addEventListener('pointerleave',hideTip);
     tr.addEventListener('focus',()=>showTip(r));tr.addEventListener('blur',hideTip);
-    tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectRow(r.id);}});
+    tr.addEventListener('keydown',e=>{if(e.target===tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectRow(r.id,tr);}});
     $('tbody').append(tr);
   }
+  $('table').classList.toggle('all-columns',state.allColumns);
+  for(const [mode,count] of [['all',visibleRows.length],['pair',front2.size],['nd',frontN.size]]){
+    const b=$('table-'+mode);b.setAttribute('aria-pressed',state.tableMode===mode);
+    b.textContent=({all:'All',pair:'2-axis front',nd:'Selected-objective front'})[mode]+' ('+count+')';
+  }
+  if(!tableRows.length&&visibleRows.length){const tr=el('tr');tr.append(el('td',{colspan:columns.length,text:'No configurations in this table view. Choose All to see the filtered cohort.'}));$('tbody').append(tr);}
+
+}
+function updatePinButton(button,id,full=false){
+  const pinned=state.pins.includes(id),r=D.rows.find(p=>p.id===id);
+  button.textContent=full?(pinned?'Remove from compare':'Compare'):(pinned?'✓':'+');
+  button.setAttribute('aria-pressed',pinned);button.setAttribute('aria-label',(pinned?'Remove ':'Compare ')+r.label);
+  button.disabled=!pinned&&state.pins.length>=3;button.title=button.disabled?'Comparison is full (three options)':button.getAttribute('aria-label');
+}
+function togglePin(id){
+  if(state.pins.includes(id))state.pins=state.pins.filter(p=>p!==id);
+  else if(state.pins.length<3)state.pins.push(id);
+  updateComparison();syncUrl();$('compare-live').textContent=state.pins.length+' of 3 configurations in comparison.';
+}
+function updateComparison(){
+  const rows=state.pins.map(id=>D.rows.find(r=>r.id===id));
+  $('compare-ends').hidden=ends.length!==2||ends[0]===ends[1]||rows.length>0;
+  $('compare').hidden=!rows.length;$('compare-count').textContent=rows.length+'/3';
+  for(const b of $('tbody').querySelectorAll('[data-pin]'))updatePinButton(b,b.dataset.pin);
+  if(state.selected)updatePinButton($('ins-compare'),state.selected,true);
+  const table=$('compare-table');table.replaceChildren();if(!rows.length)return;
+  const h=el('tr',{},[el('th',{scope:'col',text:'Metric'})]);
+  for(const r of rows){
+    const remove=el('button',{class:'remove',type:'button',text:'Remove','aria-label':'Remove '+r.label+' from comparison'});
+    remove.addEventListener('click',()=>togglePin(r.id));
+    const c=el('th',{scope:'col'},[r.label,el('span',{class:visibleRows.some(p=>p.id===r.id)?'delta':'out',text:r.status+(visibleRows.some(p=>p.id===r.id)?'':' · filtered out')}),remove]);h.append(c);
+  }
+  const body=el('tbody');
+  for(const m of D.metrics){
+    const vals=rows.filter(r=>r.status==='complete'&&num(r,m.id)!==null).map(r=>score(r,m.id));
+    const best=vals.length?Math.max(...vals):null;
+    const tr=el('tr',{},[el('th',{scope:'row',text:m.label})]);
+    for(const [i,r] of rows.entries()){
+      const v=num(r,m.id),base=num(rows[0],m.id);
+      const td=el('td',{class:r.status==='complete'&&v!==null&&score(r,m.id)===best?'best':''},[fmt(m.id,v)]);
+      if(i&&v!==null&&base!==null){const d=v-base;const exact=Number(d.toPrecision(7));td.append(el('span',{class:'delta',text:(exact>0?'+':'')+(m.format==='percent'?String(exact)+' pp':fmt(m.id,exact,false,false))+' vs first'}));}
+      tr.append(td);
+    }body.append(tr);
+  }
+  table.append(el('thead',{},[h]),body);
+}
+let ends=[];
+function updateDecision(){
+  const feasible=visibleRows.filter(r=>eligible(r,[state.x,state.y]));
+  $('decision-count').textContent=feasible.length+' complete · '+front2.size+' on this frontier';
+  const box=$('choices');box.replaceChildren();ends=[];$('compare-ends').hidden=true;
+  if(!feasible.length){$('decision-note').textContent='No complete configuration with both axis measurements matches the current filters. Partial, estimated and reference options do not establish a measured optimum.';return;}
+  for(const [key,other] of [[state.x,state.y],[state.y,state.x]]){
+    const sorted=[...feasible].sort((a,b)=>score(b,key)-score(a,key)||score(b,other)-score(a,other));
+    const r=sorted[0],same=sorted.filter(p=>score(p,key)===score(r,key)&&score(p,other)===score(r,other));
+    ends.push(r.id);
+    const b=el('button',{type:'button',class:'choice','aria-label':'Inspect best '+M[key].label+': '+r.label},[
+      el('span',{class:'eyebrow',text:(M[key].direction==='min'?'Lowest ':'Highest ')+M[key].label}),
+      el('span',{class:'value'},[fmt(key,num(r,key),false,false),el('small',{text:M[key].format==='percent'?'':M[key].unit})]),el('span',{class:'name',text:r.label+(same.length>1?' +'+(same.length-1)+' tied':'')}),
+      el('span',{class:'other',text:M[other].label+': '+fmt(other,num(r,other))})]);
+    b.addEventListener('click',()=>{state.selected=null;selectRow(r.id);inspector.scrollIntoView({block:'nearest'});});box.append(b);
+  }
+  $('compare-ends').hidden=ends[0]===ends[1]||state.pins.length>0;
+  $('decision-note').textContent='Complete options under current filters, using the plotted axes. Set thresholds to see which option wins under your constraints; neither axis is weighted.';
+}
+function updateActiveFilters(){
+  const box=$('active-filters');box.replaceChildren();
+  for(const [k,v] of Object.entries(state.thresholds)){
+    const b=el('button',{type:'button',text:M[k].label+' '+(M[k].direction==='min'?'≤ ':'≥ ')+fmt(k,v,false,false)+'  ×','aria-label':'Remove '+M[k].label+' constraint'});
+    b.addEventListener('click',()=>{delete state.thresholds[k];updateControls();draw();});box.append(b);
+  }
+  if(box.childElementCount){const b=el('button',{type:'button',text:'Clear constraints'});b.addEventListener('click',()=>{state.thresholds={};updateControls();draw();});box.append(b);}
 }
 function draw(){
   visibleRows=D.rows.filter(r=>passes(r,state));
@@ -505,20 +807,33 @@ function draw(){
   ].map(([n,l])=>el('span',{},[el('b',{text:n}), ' '+l])));
   const legend=$('legend');legend.replaceChildren();
   const leg=(label,type,color)=>{const mark=el('span',{class:type});if(color)mark.style.background=color;legend.append(el('span',{class:'li'},[mark,label]));};
-  leg('2D frontier','line');leg('ND · selected-objective frontier','ringmark');leg('Incomplete / reference','squaremark');
+  leg('2D frontier','line');leg('ND · selected-objective frontier','ringmark');leg('Incomplete / estimated / reference','squaremark');if(state.x in state.thresholds||state.y in state.thresholds)leg('Active constraint','constraint');
   if(state.color)leg(M[state.color].label+' (low → high)','ramp');
   else for(const g of groups)if(state.groups.has(g))leg(g,'dot',groupColor(g));
   if(state.size)legend.append(el('span',{class:'li',text:'Size: '+M[state.size].label+' (low → high)'}));
   $('empty').hidden=visibleRows.length>0;
   $('table-wrap').hidden=!visibleRows.length;
-  drawChart();drawTable();updateInspector();syncUrl();
+  $('plot-description').textContent=M[state.x].label+' vs '+M[state.y].label;
+  $('complete-only').setAttribute('aria-pressed',state.statuses.size===1&&state.statuses.has('complete'));$('complete-only').hidden=!statuses.includes('complete')||statuses.length===1;
+  $('objectives-note').textContent=state.objectives.size?'Selected-objective front: '+[...state.objectives].map(k=>M[k].label).join(' · ')+'. Frontiers consider only complete rows with required measurements.':'Select objectives in Filters to calculate the multi-objective front.';updateActiveFilters();updateDecision();drawChart();drawTable();updateInspector();updateComparison();syncUrl();
 }
 $('ts-title').textContent=D.title;document.title=D.title;$('ts-desc').textContent=D.description;$('ts-src').textContent=D.source;
 for(const [id,blank,field] of [['sel-x','','x'],['sel-y','','y'],['sel-color','Color: group','color'],['sel-size','Size: fixed','size']]) populateSelect(id,blank,field);
 $('btn-swap').addEventListener('click',()=>{[state.x,state.y]=[state.y,state.x];updateControls();draw();});
-$('btn-reset').addEventListener('click',reset);$('empty-reset').addEventListener('click',reset);$('ins-close').addEventListener('click',dismiss);
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-id]')&&!e.target.closest('#inspector'))dismiss();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss();});
+$('btn-reset').addEventListener('click',reset);$('empty-reset').addEventListener('click',reset);$('ins-close').addEventListener('click',()=>dismiss(true));
+$('complete-only').addEventListener('click',()=>{
+  state.statuses=state.statuses.size===1&&state.statuses.has('complete')?new Set(statuses):new Set(['complete']);
+  updateControls();draw();
+});
+for(const mode of ['all','pair','nd'])$('table-'+mode).addEventListener('click',()=>{state.tableMode=mode;drawTable();updateInspector();syncUrl();});
+$('compare-ends').addEventListener('click',()=>{if(!state.pins.length){state.pins=[...new Set(ends)];updateComparison();syncUrl();$('compare').scrollIntoView({block:'nearest'});}});
+$('fit-visible').checked=state.fit;$('fit-visible').addEventListener('change',e=>{state.fit=e.target.checked;draw();});
+$('ins-compare').addEventListener('click',()=>{if(state.selected)togglePin(state.selected);});
+$('compare-clear').addEventListener('click',()=>{state.pins=[];updateComparison();syncUrl();$('compare-live').textContent='Comparison cleared.';});
+$('mobile-columns').addEventListener('click',e=>{state.allColumns=!state.allColumns;e.target.setAttribute('aria-pressed',state.allColumns);e.target.textContent=state.allColumns?'Active axes':'All metrics';$('table').classList.toggle('all-columns',state.allColumns);});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-id]')&&!e.target.closest('#inspector')&&!e.target.closest('#compare'))dismiss();});
+document.addEventListener('pointermove',()=>{tipSuppressed=false;},{capture:true,passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss(true);else tipSuppressed=false;},{capture:true});
 let width=0,frame=0;
 new ResizeObserver(()=>{const w=$('chart-wrap').clientWidth;if(w!==width){width=w;cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);}}).observe($('chart-wrap'));
 updateControls();draw();

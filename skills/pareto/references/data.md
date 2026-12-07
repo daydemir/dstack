@@ -27,3 +27,5 @@ Generate one UTF-8 JSON object. Use stable metric and row IDs. The renderer embe
     python3 scripts/render.py data.json /absolute/path/to/tradespace.html
 
 The source JSON is the durable record; add or replace rows by ID and re-render. Retain the original source receipts with the dataset.
+
+The decision lens names the measured extremes of the filtered axes. Both the plotted pairwise front and selected-objective front use complete, comparable rows only. The table-only frontier views do not change either calculation. Comparison pins survive view/filter changes, flag filtered-out candidates, and show raw deltas from the first pin (percentage points for percent metrics); only complete rows can be highlighted as best. The chart preserves exact ties and exposes coincident alternatives in the inspector. Complete-only and fit-visible controls make dense plots easier to explore without changing the underlying data.

@@ -30,6 +30,9 @@ their existing authorization requirements.
 
 ## Steps
 
+Use `choosing-models` before selecting a model and effort for any delegate or
+reviewer. Follow any model required by the workflow for that step.
+
 1. **Finish the change.** Complete the goal from the user's request with the
    smallest change that works. Fix the case that happened, not every case
    that could. If you are on the default branch, create a branch first. If

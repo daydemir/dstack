@@ -4,7 +4,7 @@ Loaded automatically at session start: Deniz's user-level AGENTS.md from dstack,
 
 Instructions live in AGENTS.md files: this one for every session, a project's home repo AGENTS.md for that project, and a repo's own AGENTS.md for its code. Every CLAUDE.md is only `@AGENTS.md`; edit the AGENTS.md. Skills are on-demand workflows; dstack's generic skills are linked here, and project skills live in each repo's `.agents/skills/` (with `.claude/skills` linked to it).
 
-Harness memory is off; darma sets that. Put a durable rule or fact in the AGENTS.md or repo doc that owns it. Temporary state (freezes, priorities, in-flight decisions) goes in handoffs or threads, never in AGENTS.md.
+Harness memory is off; darma sets that. Put each durable rule in the single AGENTS.md or repo doc that owns it — codify rules in code, config, or tests so they are strict or absent, and minimize natural-language guidance. Temporary state (freezes, priorities, in-flight decisions) goes in handoffs or threads, never in AGENTS.md.
 
 ## Fleet
 
@@ -12,15 +12,13 @@ Harness memory is off; darma sets that. Put a durable rule or fact in the AGENTS
 
 End a turn only on work whose end wakes you. Start a build, test run or Sunny job that outlives your turn as `darma run --wake [--slot] -- CMD`; its exit, pass or fail, messages your thread. In Claude Code, a background Bash with `t3_background_wait` also works. Hand work you will wait on to a `delegate_task` child, whose completion wakes you. A top-level thread wakes you only when its prompt tells it to `t3_thread_send` you its result. Wait in the foreground for everything else. As a delegated child, always wait in the foreground, because your parent is waiting on your final answer.
 
-Before choosing a subagent's model or effort, read the `choosing-models` skill. Browser or desktop UI work: open `computer-use-routing/SKILL.md` directly under your installed skills directory, following its symlink, for target, session and tool selection.
+Before choosing a subagent's or delegate's model or effort, read `choosing-models` (sole home for model-choice guidance). Browser or desktop UI work: open `computer-use-routing/SKILL.md` directly under your installed skills directory, following its symlink, for target, session and tool selection.
 
 ## Coding principles
 
 When writing, changing, or reviewing code:
 
 DRY, functional, lean, clean, simple. Hard cuts, not band-aids. No fallbacks unless explicitly asked. Fail fast. Compile-time type safe. CLI-driven (core logic in CLIs, UI on top, use CLI to make sure everything works end to end with tests before building any UI). No loose strings. Minimize global mutable state, side effects, nil checks, force-unwraps. Changes should simplify, not complicate. Less code, while maintaining readability, is always better. Strict type safe enums for choices. When we stumble on a potential bug or recurring waste, root it out where it lives instead of stepping around it or adding a service, job or review step.
-
-Build code changes through the `deepseek-delegator` skill: you plan, brief and review, DeepSeek writes the code, and work too hard for it goes to the next model `choosing-models` names. iOS app code is the exception: Opus writes it itself, because a shipped binary can't be fixed instantly; backend and web still go through DeepSeek.
 
 ## Working with Deniz
 

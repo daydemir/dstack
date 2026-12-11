@@ -1,371 +1,684 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-scheme="light" data-embed="0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trade space</title>
+<script>
+(function(){
+  var r=document.documentElement,cs=getComputedStyle(r);
+  var hostBg=cs.getPropertyValue('--background').trim();
+  var hostFg=cs.getPropertyValue('--foreground').trim();
+  if(hostBg||hostFg)r.dataset.embed='1';
+  var dark=matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches;
+  if(hostBg){
+    var p=document.createElement('span');p.style.cssText='position:absolute;visibility:hidden;color:var(--background)';
+    (document.body||r).appendChild(p);
+    var m=getComputedStyle(p).color.match(/[\d.]+/g);p.remove();
+    if(m&&m.length>=3){var lum=(0.2126*m[0]+0.7152*m[1]+0.0722*m[2])/255;dark=lum<0.42;}
+  }
+  r.dataset.scheme=dark?'dark':'light';
+})();
+</script>
 <style>
 :root{
-  --ts-fg:#17191c; --ts-muted:#5f6672; --ts-faint:#8a919c;
-  --ts-line:#d9dde3; --ts-grid:#eceef1; --ts-accent:#1f5fd0;
-  --ts-ring:#7a4ddb; --ts-warn:#a25a12; --ts-ok:#0f766e;
+  --ts-bg:#f8f7f4;
+  --ts-plot:#ffffff;
+  --ts-card:#ffffff;
+  --ts-pop:#ffffff;
+  --ts-ink:#1a1a18;
+  --ts-muted:#5c5a55;
+  --ts-faint:#716e68;
+  --ts-line:#dcdad4;
+  --ts-grid:#eeece7;
+  --ts-sel:#1d4ed8;
+  --ts-bar:#2f5fd6;
+  --ts-warn:#a3540a;
+  --ts-ok:#0b6b3a;
+  --ts-r:8px;
+  --ts-rc:6px;
+  --ts-display:ui-serif,"New York","Iowan Old Style",Charter,Georgia,serif;
   --ts-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  --ts-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --ts-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --ts-shadow:0 1px 2px rgb(0 0 0/.06),0 8px 24px rgb(0 0 0/.10);
+  --ts-c0:#257de0;--ts-c1:#f47230;--ts-c2:#00b894;--ts-c3:#f2a600;
+  --ts-c4:#ee7fac;--ts-c5:#008a17;--ts-c6:#6a4ce2;--ts-c7:#ec4647;
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --ts-fg:#e6e8eb; --ts-muted:#a2a9b4; --ts-faint:#7d848f;
-    --ts-line:#3a3f47; --ts-grid:#24282e; --ts-accent:#6ea8ff;
-    --ts-ring:#b18cff; --ts-warn:#e0a458; --ts-ok:#4fd1c5;
-  }
+html[data-scheme="dark"]{
+  --ts-bg:#111214;
+  --ts-plot:#17181b;
+  --ts-card:#17181b;
+  --ts-pop:#1e2024;
+  --ts-ink:#ecebe8;
+  --ts-muted:#c4c2bc;
+  --ts-faint:#a8a6a0;
+  --ts-line:#363940;
+  --ts-grid:#23262b;
+  --ts-sel:#7cb3ff;
+  --ts-bar:#6ea4ff;
+  --ts-warn:#f0a54a;
+  --ts-ok:#4cc38a;
+  --ts-shadow:0 0 0 1px var(--ts-line),0 8px 24px rgb(0 0 0/.50);
+  --ts-c0:#338ced;--ts-c1:#f57c3a;--ts-c2:#00b894;--ts-c3:#eab308;
+  --ts-c4:#e85d99;--ts-c5:#16c034;--ts-c6:#a08ef2;--ts-c7:#f06566;
 }
-html{color-scheme:light dark}
-html,body{margin:0;max-width:100%;background:transparent}
-:root{
-  --ts-fg:var(--foreground,CanvasText);--ts-muted:color-mix(in srgb,var(--ts-fg) 73%,var(--background,Canvas));
-  --ts-faint:color-mix(in srgb,var(--ts-fg) 66%,var(--background,Canvas));
-  --ts-line:color-mix(in srgb,var(--ts-fg) 24%,var(--background,Canvas));
-  --ts-grid:color-mix(in srgb,var(--ts-fg) 12%,transparent);
-  --ts-bg:var(--popover,Canvas);--ts-sans:var(--font-sans,system-ui,sans-serif);
+html[data-embed="1"]{
+  --ts-bg:var(--background,Canvas);
+  --ts-plot:var(--background,Canvas);
+  --ts-card:color-mix(in oklab,var(--foreground,CanvasText) 3%,var(--background,Canvas));
+  --ts-pop:var(--popover,var(--background,Canvas));
+  --ts-ink:var(--foreground,CanvasText);
+  --ts-muted:color-mix(in oklab,var(--foreground,CanvasText) 76%,var(--background,Canvas));
+  --ts-faint:color-mix(in oklab,var(--foreground,CanvasText) 68%,var(--background,Canvas));
+  --ts-line:var(--border,color-mix(in oklab,var(--foreground,CanvasText) 16%,var(--background,Canvas)));
+  --ts-grid:color-mix(in oklab,var(--foreground,CanvasText) 8%,transparent);
+  --ts-r:var(--radius,8px);
+  --ts-rc:calc(var(--ts-r) - 2px);
+  --ts-display:var(--font-sans,ui-sans-serif,system-ui,sans-serif);
+  --ts-sans:var(--font-sans,ui-sans-serif,system-ui,sans-serif);
   --ts-mono:var(--font-mono,ui-monospace,monospace);
 }
-body{
-  font:13px/1.45 var(--ts-sans); color:var(--ts-fg);
-  -webkit-text-size-adjust:100%; overflow-x:hidden;
+html{color-scheme:light dark;-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0;max-width:100%;background:var(--ts-bg);color:var(--ts-ink);font:13px/1.5 var(--ts-sans);overflow-x:hidden;font-variant-numeric:tabular-nums}
+html[data-embed="1"],html[data-embed="1"] body{background:transparent}
+.ts{container-type:inline-size;container-name:ts;position:relative;max-width:1440px;margin:0 auto;padding:24px 32px 36px;box-sizing:border-box}
+html[data-embed="1"] .ts{max-width:100%;padding:6px 12px 18px}
+.ts *,.ts *::before,.ts *::after{box-sizing:border-box}
+[hidden]{display:none !important}
+
+/* Typography & Header */
+.ts-head{margin-bottom:14px}
+.ts-head-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font:650 26px/1.15 var(--ts-display);letter-spacing:-.025em;margin:0;color:var(--ts-ink)}
+html[data-embed="1"] h1{font-size:21px;letter-spacing:-.02em}
+.ts-src-inline{display:none}
+.ts-desc-row{display:flex;align-items:baseline;gap:10px;margin-top:4px;flex-wrap:wrap}
+.ts-desc{margin:0;color:var(--ts-muted);font-size:13px;line-height:1.45;max-width:90ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ts-desc.expanded{-webkit-line-clamp:unset;display:block}
+.ts-method-btn{font:500 11.5px/1.2 var(--ts-sans);color:var(--ts-sel);background:transparent;border:0;padding:0;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.ts-method-btn:hover{text-decoration:underline}
+.ts-method-box{margin-top:8px;padding:10px 12px;border:1px solid var(--ts-line);border-radius:var(--ts-rc);background:var(--ts-card);font-size:12px;color:var(--ts-muted);line-height:1.5;max-width:90ch}
+.ts-method-box[hidden]{display:none}
+.ts-method-box .m-src{margin-top:6px;font:11px/1.4 var(--ts-mono);color:var(--ts-faint)}
+
+/* Controls & Toolbar */
+.kicker{font:600 10.5px/1 var(--ts-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ts-faint);margin:0}
+button,select,input[type=number],input[type=search]{
+  font:12px/1.25 var(--ts-sans);color:var(--ts-ink);background:var(--ts-plot);
+  border:1px solid var(--ts-line);border-radius:var(--ts-rc);min-height:28px;padding:4px 9px;
 }
-.ts{max-width:100%; padding:0; border:0; margin:0; background:transparent}
-.ts *{box-sizing:border-box}
-h1{font-size:24px; line-height:1.15; font-weight:650; letter-spacing:-.035em; margin:0 0 6px}
-.ts-desc{margin:0; color:var(--ts-muted); font-size:13px}
-.ts-src{margin:2px 0 0; color:var(--ts-faint); font-size:11px}
-.ts-src b{font-weight:500; color:var(--ts-muted)}
-.ts-head{border-bottom:1px solid var(--ts-line); padding-bottom:12px; margin-bottom:12px}
-.axes{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin:0 0 8px}
-.axis-ctl{display:flex; align-items:center; gap:4px; min-width:0}
-.axis-ctl>label{font:600 10px/1 var(--ts-mono); letter-spacing:.08em; color:var(--ts-muted); text-transform:uppercase}
-select,input[type=number]{
-  font:12px/1.3 var(--ts-sans); color:var(--ts-fg); background:transparent;
-  border:1px solid var(--ts-line); border-radius:6px; padding:6px 8px; min-height:32px; min-width:0; max-width:100%;
+select{
+  -webkit-appearance:none;appearance:none;padding-right:24px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23716e68' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 7px center;background-size:12px 12px;
 }
-select{max-width:190px}
-select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible,
-tr[data-id]:focus-visible,.pt:focus-visible{outline:2px solid var(--ts-accent); outline-offset:1px}
-button{
-  font:11px/1.2 var(--ts-sans); color:var(--ts-muted); background:transparent;
-  border:1px solid var(--ts-line); border-radius:999px; padding:6px 10px; min-height:28px; cursor:pointer;
+html[data-scheme="dark"] select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23a8a6a0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
 }
-button:hover{color:var(--ts-fg); border-color:var(--ts-muted)}
-button[aria-pressed=true]{color:var(--ts-fg); border-color:var(--ts-fg); background:color-mix(in srgb, var(--ts-fg) 7%, transparent)}
-details.filters{border:1px solid var(--ts-line); border-radius:5px; padding:0 8px; margin:0 0 10px}
-details.filters>summary{cursor:pointer; font-size:12px; color:var(--ts-muted); padding:8px 0; list-style-position:inside}
-details.filters>summary b{color:var(--ts-fg); font-weight:500}
-.quick{margin-bottom:8px}
-.fbody{padding:0 0 8px; display:grid; gap:8px}
-.frow{display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center}
-.frow>span.lead{font:600 10px/1 var(--ts-mono); letter-spacing:.06em; color:var(--ts-faint); text-transform:uppercase; min-width:58px}
-.chip{font-size:11px; padding:5px 9px; min-height:29px; border-radius:999px; border:1px solid var(--ts-line); color:var(--ts-muted); background:transparent; cursor:pointer}
-.chip[aria-pressed=true]{color:var(--ts-fg); border-color:var(--ts-fg); background:color-mix(in srgb, var(--ts-fg) 8%, transparent)}
-.chip .dot{display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:4px; vertical-align:1px}
-#row-thresholds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 16px;width:100%}
-.thr{display:grid;grid-template-columns:minmax(80px,1fr) minmax(35px,.7fr) auto 76px 26px;gap:5px;align-items:center;font-size:12px}
-.thr input[type=range]{width:100%;min-width:0;accent-color:var(--ts-accent)}
-.thr input[type=number]{width:76px;min-width:0;padding:5px 6px}
-.thr .tname{color:var(--ts-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.thr input{font-variant-numeric:tabular-nums}
-.thr .tunit{color:var(--ts-faint); font-size:10px}
-.thr button{padding:3px 7px;font-size:13px;border-radius:4px}.thr button:disabled{opacity:.35;cursor:default}
-.thr.on .tname{color:var(--ts-fg); font-weight:500}
-.objrow{display:flex; flex-wrap:wrap; gap:4px 10px}
-.objrow label{display:inline-flex; align-items:center; gap:4px; font-size:11px; color:var(--ts-muted); cursor:pointer}
-.objrow input{accent-color:var(--ts-accent); margin:0;width:16px;height:16px}
-.chart-wrap{position:relative; width:100%; height:330px}
-.chart-wrap svg{display:block; width:100%; height:330px; overflow:visible}
-.axis-t{font:11px var(--ts-mono); fill:var(--ts-muted)}
-.axis-title{font:11px var(--ts-sans); fill:var(--ts-muted)}
-.tick{stroke:var(--ts-grid); stroke-width:1; shape-rendering:crispEdges}
-.axisline{stroke:var(--ts-line); stroke-width:1}
-.pt{cursor:pointer}
-.pt circle.pair-ring{fill:none;stroke:var(--ts-accent);stroke-width:1.6}
-.pt circle.ring{fill:none; stroke:var(--ts-ring); stroke-width:1.4}
-.pt circle.core{stroke:var(--ts-fg); stroke-opacity:.35; stroke-width:.8}
-.pt.nofrontier circle.core{stroke-opacity:.15}
-.pt.sel circle.core,.pt.hover circle.core{stroke:var(--ts-fg);stroke-width:2;stroke-opacity:1}.pt.sel rect,.pt.hover rect{stroke:var(--ts-fg);stroke-width:3}
-.pt.dim{opacity:.68}
-.front-label{font:11px var(--ts-sans);fill:var(--ts-fg);paint-order:stroke;stroke:var(--ts-bg);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
-.frontier-line{fill:none; stroke:var(--ts-accent); stroke-width:1.5; stroke-opacity:.75}
+html[data-embed="1"] button,html[data-embed="1"] select,html[data-embed="1"] input[type=number],html[data-embed="1"] input[type=search]{background-color:transparent}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;transition:border-color .12s,background-color .12s,color .12s}
+button:hover:not(:disabled){border-color:color-mix(in oklab,var(--ts-ink) 40%,var(--ts-bg))}
+button:disabled{opacity:.42;cursor:not-allowed}
+button[aria-pressed=true]{border-color:var(--ts-ink);background:color-mix(in oklab,var(--ts-ink) 8%,transparent);color:var(--ts-ink);font-weight:550}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ts-sel);outline-offset:1px}
+@media(pointer:coarse){
+  button,select,input[type=number],input[type=search]{min-height:38px}
+  .grp-row{padding:6px 6px}
+  .grp-sw-btn{width:28px;height:28px;min-height:28px}
+  .grp-solo-btn{opacity:1;min-height:28px;padding:4px 8px}
+  .walk-item{padding:10px}
+  .ins-back,.ins-all-btn,.ins-note-more,.rail-link-btn{min-height:34px;padding:6px 4px}
+}
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;position:relative}
+.tb-left,.tb-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.tb-lbl{font:600 10.5px/1 var(--ts-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ts-faint);margin-right:2px}
+.seg-wrap{display:inline-flex;align-items:center;gap:5px}
+.seg{display:inline-flex;border:1px solid var(--ts-line);border-radius:var(--ts-rc);overflow:hidden;background:var(--ts-plot)}
+html[data-embed="1"] .seg{background:transparent}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--ts-line);padding:4px 9px;font-size:11.5px;color:var(--ts-muted);background:transparent}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:color-mix(in oklab,var(--ts-ink) 10%,transparent);color:var(--ts-ink);font-weight:600}
+.search-wrap{position:relative;display:inline-flex;align-items:center}
+.search-wrap input{padding:4px 24px 4px 26px;width:190px;max-width:100%}
+.search-wrap .s-ico{position:absolute;left:8px;width:13px;height:13px;color:var(--ts-faint);pointer-events:none}
+.search-wrap .s-kbd{position:absolute;right:6px;font:10px/1 var(--ts-mono);color:var(--ts-faint);border:1px solid var(--ts-line);border-radius:3px;padding:2px 4px;pointer-events:none}
+.search-wrap input:not(:placeholder-shown) ~ .s-kbd{display:none}
+.search-clear{position:absolute;right:4px;min-height:20px;height:20px;width:20px;padding:0;border:0;background:transparent;color:var(--ts-muted);font-size:14px}
+.search-clear[hidden]{display:none}
+.tb-btn-badge{font:600 10px/1 var(--ts-mono);padding:2px 5px;border-radius:4px;background:color-mix(in oklab,var(--ts-sel) 14%,transparent);color:var(--ts-sel)}
+.tb-groups-btn{display:none}
+
+/* Active constraint chips */
+.active-filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.active-filters:empty{display:none}
+.active-filters .af-chip{font-size:11.5px;min-height:24px;padding:2px 8px;border-color:color-mix(in oklab,var(--ts-warn) 55%,var(--ts-line));background:color-mix(in oklab,var(--ts-warn) 10%,transparent);color:var(--ts-ink)}
+.active-filters .af-clear{font-size:11px;min-height:24px;padding:2px 7px;border-color:transparent;color:var(--ts-muted)}
+.active-filters .af-clear:hover{color:var(--ts-ink);border-color:var(--ts-line)}
+
+/* Popovers (Filters & Groups on medium/narrow) */
+.popover{
+  position:absolute;top:36px;right:0;z-index:20;width:min(440px,100%);
+  background:var(--ts-pop);border:1px solid var(--ts-line);border-radius:var(--ts-r);
+  box-shadow:var(--ts-shadow);padding:14px;display:grid;gap:12px;
+}
+.popover[hidden]{display:none}
+.pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--ts-grid)}
+.pop-sec{display:grid;gap:6px}
+.pop-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.chip{font-size:11.5px;padding:3px 8px;min-height:26px}
+.thr-list{display:grid;gap:7px}
+.thr{display:grid;grid-template-columns:minmax(90px,1.1fr) minmax(60px,1fr) 14px 66px 24px;gap:6px;align-items:center;font-size:12px}
+.thr .tname{color:var(--ts-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thr.on .tname{color:var(--ts-ink);font-weight:600}
+.thr input[type=range]{width:100%;min-width:0;accent-color:var(--ts-sel);margin:0}
+.thr input[type=number]{width:66px;min-width:0;padding:3px 6px;min-height:26px;font-size:11.5px}
+.thr .tdir{color:var(--ts-faint);text-align:center;font:11px var(--ts-mono)}
+.thr .tclr{min-height:24px;width:24px;padding:0;font-size:13px}
+.obj-grid{display:flex;flex-wrap:wrap;gap:6px 12px}
+.obj-grid label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ts-muted);cursor:pointer}
+.obj-grid input{accent-color:var(--ts-sel);width:14px;height:14px;margin:0}
+.pop-more-btn{font-size:11px;color:var(--ts-sel);border:0;background:transparent;padding:0;min-height:20px;justify-self:start}
+.pop-more-btn:hover{text-decoration:underline}
+
+/* Main Workspace Grid */
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+
+/* Plot Card */
+.plot-card{
+  background:var(--ts-plot);border:1px solid var(--ts-line);border-radius:var(--ts-r);
+  padding:10px 14px 10px;position:relative;min-width:0;
+}
+html[data-embed="1"] .plot-card{border-color:var(--ts-line)}
+.plot-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.axis-select-wrap{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.axis-arrow{font:600 12px/1 var(--ts-mono);color:var(--ts-muted)}
+.axis-sel{
+  border:1px solid transparent;background-color:transparent;font:600 12.5px/1.2 var(--ts-sans);
+  color:var(--ts-ink);padding:3px 22px 3px 6px;min-height:26px;max-width:250px;border-radius:var(--ts-rc);cursor:pointer;
+}
+.axis-sel:hover,.axis-sel:focus-visible{border-color:var(--ts-line);background-color:color-mix(in oklab,var(--ts-ink) 4%,transparent)}
+.axis-meta{font:10.5px/1 var(--ts-mono);color:var(--ts-muted);white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.scale-pill{font:600 10px/1 var(--ts-mono);color:var(--ts-ink);background:color-mix(in oklab,var(--ts-ink) 9%,transparent);padding:2px 5px;border-radius:4px;letter-spacing:.03em}
+.mobile-ep-key{display:none;flex-wrap:wrap;gap:6px 12px;margin-top:8px;padding:6px 9px;border-radius:var(--ts-rc);background:color-mix(in oklab,var(--ts-ink) 4%,transparent);font:11.5px/1.3 var(--ts-sans);color:var(--ts-ink)}
+.mobile-ep-key.show{display:flex}
+.mobile-ep-item{display:inline-flex;align-items:center;gap:5px;font-weight:550}
+.mobile-ep-num{font:700 9.5px/15px var(--ts-mono);width:15px;height:15px;border-radius:8px;background:var(--ts-ink);color:var(--ts-plot);text-align:center}
+.better-tag{font:500 11px/1 var(--ts-mono);color:var(--ts-faint);display:inline-flex;align-items:center;gap:6px}
+.zoom-reset-btn{font:500 11px/1 var(--ts-mono);padding:3px 7px;min-height:22px;border-color:var(--ts-sel);color:var(--ts-sel);background:color-mix(in oklab,var(--ts-sel) 8%,transparent)}
+.zoom-reset-btn[hidden]{display:none}
+
+.chart-wrap{position:relative;width:100%;height:460px;user-select:none}
+.chart-wrap > svg#chart{display:block;width:100%;height:100%;overflow:visible;touch-action:pan-y}
+.plot-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.swap-btn{font:500 11.5px/1 var(--ts-mono);padding:3px 8px;min-height:24px;color:var(--ts-muted);border-color:transparent;background:transparent}
+.swap-btn:hover{border-color:var(--ts-line);color:var(--ts-ink)}
+
+/* SVG styles */
+.tick-line{stroke:var(--ts-grid);stroke-width:1;shape-rendering:crispEdges}
+.axis-frame{stroke:var(--ts-line);stroke-width:1;fill:none}
+.axis-t{font:11px var(--ts-mono);fill:var(--ts-muted)}
+.dom-area{fill:var(--ts-ink);fill-opacity:.038;pointer-events:none}
+.frontier-step{fill:none;stroke:var(--ts-ink);stroke-width:1.75;stroke-linejoin:miter;pointer-events:none}
+.constraint-line{stroke:var(--ts-warn);stroke-width:1.5;stroke-dasharray:4 4;pointer-events:none}
+.constraint-lbl{font:600 10px var(--ts-mono);fill:var(--ts-warn);paint-order:stroke;stroke:var(--ts-plot);stroke-width:3.5px;pointer-events:none}
+.beats-rect{fill:var(--ts-sel);fill-opacity:.06;pointer-events:none}
+.xhair{stroke:var(--ts-sel);stroke-opacity:.48;stroke-width:1;stroke-dasharray:3 3;pointer-events:none}
+.xpill-bg{fill:var(--ts-ink);rx:3}
+.xpill-txt{font:600 10px var(--ts-mono);fill:var(--ts-plot);pointer-events:none}
+.brush-rect{fill:var(--ts-sel);fill-opacity:.12;stroke:var(--ts-sel);stroke-width:1;stroke-dasharray:3 2;pointer-events:none}
+
+.pt{cursor:pointer;transition:opacity .12s}
+.pt.animated{transition:transform .16s ease-out,opacity .12s}
+@media(prefers-reduced-motion:reduce){.pt.animated{transition:none}}
+.pt .halo{fill:var(--ts-plot);pointer-events:none}
+.pt .nd-ring{fill:none;stroke:var(--ts-ink);stroke-width:1.35;pointer-events:none}
+.pt .sel-ring{fill:none;stroke:var(--ts-sel);stroke-width:2;opacity:0;pointer-events:none}
+.pt.is-hover .sel-ring,.pt.is-sel .sel-ring{opacity:1}
+.pt.is-dim{opacity:.12}
+.pt.is-dominated .mark{opacity:.46}
+html[data-scheme="dark"] .pt.is-dominated .mark{opacity:.58}
+.pt.is-ref .mark{opacity:.76}
+.pt.is-hover .mark,.pt.is-sel .mark,svg.group-hover .pt.is-ghover .mark{opacity:1}
+.pt .pin-bg{fill:var(--ts-sel);pointer-events:none}
+.pt .pin-txt{font:700 9px var(--ts-mono);fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+svg.group-hover .pt:not(.is-ghover){opacity:.12}
+svg.group-hover .pt.is-ghover{opacity:1}
+
+.leader{stroke:var(--ts-faint);stroke-width:1;stroke-opacity:.7;fill:none;pointer-events:none}
+.front-lbl-bg{fill:var(--ts-plot);fill-opacity:.94;rx:4;stroke:var(--ts-line);stroke-width:.85;pointer-events:none}
+.front-lbl-bg.is-excl{stroke-dasharray:2.5 2;stroke:var(--ts-faint)}
+.front-lbl{font:550 11px/1.25 var(--ts-sans);fill:var(--ts-ink);pointer-events:none}
+.front-lbl.is-excl{fill:var(--ts-muted);font-weight:500}
+.front-lbl.is-nd{fill:var(--ts-muted);font-size:10.5px;font-weight:500}
+.front-lbl-num{fill:var(--ts-sel);font:700 10.5px var(--ts-mono)}
+.front-idx-bg{fill:var(--ts-ink);rx:7;pointer-events:none}
+.front-idx-txt{font:700 9.5px var(--ts-mono);fill:var(--ts-plot);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.overlap-lbl{font:600 10px var(--ts-mono);fill:var(--ts-ink);paint-order:stroke;stroke:var(--ts-plot);stroke-width:3px;pointer-events:none}
+
+/* Tooltip */
 .tooltip{
-  position:absolute; z-index:5; pointer-events:none; max-width:230px;
-  background:var(--ts-bg, transparent); background-color:var(--ts-bg);
-  color:var(--ts-fg); border:1px solid var(--ts-line); border-radius:5px;
-  padding:5px 7px; font-size:11px; box-shadow:0 2px 8px rgb(0 0 0 / .12);
+  position:absolute;z-index:15;pointer-events:none;width:max-content;max-width:260px;
+  background:var(--ts-pop);color:var(--ts-ink);border:1px solid var(--ts-line);border-radius:var(--ts-rc);
+  padding:8px 10px;font-size:11.5px;box-shadow:var(--ts-shadow);
 }
 .tooltip[hidden]{display:none}
-.tooltip .tt-h{font-weight:600; font-size:11.5px; margin-bottom:2px}
-.tooltip .tt-r{color:var(--ts-muted); display:flex; justify-content:space-between; gap:10px; font-variant-numeric:tabular-nums}
-.tooltip .tt-r b{font-weight:500; color:var(--ts-fg)}
-.counts{display:flex; flex-wrap:wrap; gap:4px 12px; margin:8px 0; font-size:12px; color:var(--ts-muted)}
-.counts b{color:var(--ts-fg); font-weight:600; font-variant-numeric:tabular-nums}
-.legend{display:flex; flex-wrap:wrap; gap:5px 12px; margin:0 0 8px; font-size:11px; color:var(--ts-faint)}
-.legend .li{display:inline-flex; align-items:center; gap:4px}
-.legend .dot{width:7px; height:7px; border-radius:50%; display:inline-block}
-.legend .line{width:19px;border-top:2px solid var(--ts-accent)}
-.legend .ringmark{width:12px;height:12px;border:1.5px solid var(--ts-ring);border-radius:50%}
-.legend .squaremark{width:8px;height:8px;border:1px solid var(--ts-muted)}
-.legend .ramp{width:52px; height:7px; border-radius:2px; display:inline-block;
-  background:linear-gradient(90deg,#c7d2fe,#93b4fb,#5b8def,#2f66cf,#1e3f8f)}
-.inspector{border-top:1px solid var(--ts-line); border-bottom:1px solid var(--ts-line); padding:8px 0; margin:2px 0 8px}
-.inspector[hidden]{display:none}
-.ins-head{display:flex; align-items:flex-start; gap:8px; justify-content:space-between}
-.ins-head h2{font-size:13px; margin:0; font-weight:600}
-.ins-head .meta{font-size:11px; color:var(--ts-muted); margin:1px 0 0}
-.ins-close{padding:0 6px; line-height:18px; font-size:13px; border-radius:4px}
-.ins-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:4px 14px; margin:6px 0 0}
-.ins-m{font-size:11px; display:flex; gap:6px; justify-content:space-between; border-bottom:1px dotted var(--ts-grid); padding-bottom:2px}
-.ins-m span:first-child{color:var(--ts-muted)}
-.ins-m span:last-child{font-variant-numeric:tabular-nums; font-weight:500}
-.ins-note{font-size:11.5px; color:var(--ts-muted); margin:6px 0 0; white-space:pre-wrap}
-.ins-links{display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:6px; font-size:11px}
-.ins-links a{color:var(--ts-accent); text-decoration:underline; text-underline-offset:2px}
-.inspector audio{width:100%; max-width:280px; height:30px; margin-top:6px}
-.table-wrap{width:100%; overflow:auto; max-height:300px; -webkit-overflow-scrolling:touch}
-table{border-collapse:collapse; width:100%; min-width:430px; font-size:12px}
-th,td{text-align:right; padding:7px 8px; border-bottom:1px solid var(--ts-grid); white-space:nowrap}
-th:first-child,td:first-child{text-align:left; white-space:normal; min-width:110px}
-th{position:sticky; top:0; background:var(--ts-bg, transparent); background-color:var(--ts-bg); font-weight:600; font-size:10.5px;
-  color:var(--ts-muted); text-transform:uppercase; letter-spacing:.04em; cursor:pointer; border-bottom:1px solid var(--ts-line)}
-th .dir{font-size:9px; color:var(--ts-faint); margin-left:2px}
-td{font-variant-numeric:tabular-nums; color:var(--ts-fg)}
-td.na{color:var(--ts-faint)}
-tr[data-id]{cursor:pointer}
-tr[data-id]:hover td,tr[data-id].hover td{background:color-mix(in srgb,var(--ts-fg) 5%,transparent)}
-tr[data-id].sel td{background:color-mix(in srgb,var(--ts-accent) 10%,transparent)}
-tr.excluded td:first-child{color:var(--ts-faint)}
-.row-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
-.badge{font-size:9.5px; border:1px solid var(--ts-line); border-radius:3px; padding:0 3px; color:var(--ts-muted); vertical-align:1px; margin-left:4px}
-.badge.on{border-color:var(--ts-ring); color:var(--ts-ring)}
-.sort{font:inherit;text-transform:inherit;letter-spacing:inherit;color:inherit;border:0;padding:0;min-height:24px;border-radius:2px;white-space:nowrap}.sort:hover{color:var(--ts-fg)}
-.empty{padding:14px 0; color:var(--ts-muted); font-size:12px}
-.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
-@media (max-width:480px){
-  h1{font-size:21px}
-  .chart-wrap,.chart-wrap svg{height:330px}
-  .axis-ctl select{max-width:calc(50vw - 52px)}
-  #row-thresholds{grid-template-columns:minmax(0,1fr)}
-  th,td{padding:7px 5px}
-}
+.tt-h{font-weight:650;font-size:12px;line-height:1.25;margin-bottom:2px;display:flex;align-items:center;gap:6px}
+.tt-sub{color:var(--ts-faint);font-size:11px;margin-bottom:5px}
+.tt-r{display:flex;justify-content:space-between;gap:14px;color:var(--ts-muted);line-height:1.45}
+.tt-r b{font-weight:600;color:var(--ts-ink)}
+.tt-foot{margin-top:4px;padding-top:4px;border-top:1px solid var(--ts-grid);font:10.5px var(--ts-mono);color:var(--ts-faint)}
 
-/* Decision-first layout */
-body.standalone{padding:24px;max-width:1240px;margin:0 auto}
-.ts-head{border-bottom:0;margin-bottom:16px;padding-bottom:0}
-h1{font-size:clamp(23px,3vw,31px);letter-spacing:-.04em}
-.ts-desc{max-width:80ch;line-height:1.55}
-.ts-src{margin-top:4px}
-.axes{gap:8px 12px;padding:8px 0;border-top:1px solid var(--ts-line)}
-select,button{font-size:12px}
-select{min-height:36px}
-button{min-height:32px}
-button:disabled{opacity:.45;cursor:not-allowed}
-.quick{gap:6px}
-.frow>span.lead{font-family:var(--ts-sans);letter-spacing:.025em;font-size:11px}
-.chip{min-height:32px;font-size:12px}
-.active-filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
-.active-filters:empty{display:none}
-.active-filters button{border-color:var(--ts-accent);color:var(--ts-fg);background:color-mix(in srgb,var(--ts-accent) 9%,transparent)}
-.decision{margin:12px 0 4px;padding:12px 0;border-top:1px solid var(--ts-line);border-bottom:1px solid var(--ts-line)}
-.decision-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.decision-head h2,.compare-header h2,.table-heading h2{font-size:15px;letter-spacing:-.01em;margin:0;font-weight:650}
-.decision-head span{font-size:12px;color:var(--ts-muted)}
-.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.choice{padding:10px 12px;text-align:left;border-radius:7px;border:1px solid var(--ts-line);white-space:normal;min-height:76px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-content:center}
-.choice .eyebrow{font-size:11px;letter-spacing:.02em;font-weight:600;color:var(--ts-muted)}
-.choice .value{font-size:19px;font-weight:650;grid-row:1/3;grid-column:2;font-variant-numeric:tabular-nums;color:var(--ts-fg)}
-.choice .value small{display:block;font-size:10px;font-weight:500;color:var(--ts-muted);text-align:right;margin-top:2px}
-.choice .name{font-weight:600;line-height:1.35;color:var(--ts-fg)}
-.choice .other{font-size:11px;color:var(--ts-muted);grid-column:1/-1}
-.decision-note{font-size:12px;color:var(--ts-muted);margin:8px 0 0}
-.plot-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 0;font-size:12px;color:var(--ts-muted)}
-.plot-head label{display:flex;gap:6px;align-items:center;cursor:pointer}
-.plot-head input{accent-color:var(--ts-accent);width:16px;height:16px}
-.chart-wrap{border-bottom:1px solid var(--ts-grid)}
-.axis-t,.axis-title{font-size:12px}
-.front-label{font-size:11px}
-.constraint-line{stroke:var(--ts-warn);stroke-width:1.6;stroke-dasharray:4 4;pointer-events:none}
-.constraint-text{fill:var(--ts-warn);font:600 10px var(--ts-sans);paint-order:stroke;stroke:var(--ts-bg);stroke-width:3px;pointer-events:none}
-.overlap{font:600 10px var(--ts-sans);fill:var(--ts-fg);paint-order:stroke;stroke:var(--ts-bg);stroke-width:3px;pointer-events:none}
-.counts{margin:12px 0 6px}
-.legend{margin-bottom:12px}
-.legend .line{position:relative}
-.legend .line:after{content:"";position:absolute;left:7px;top:-4px;width:6px;height:6px;border-radius:50%;border:1px solid var(--ts-accent);background:var(--ts-bg)}
-.legend .constraint{width:19px;border-top:2px dashed var(--ts-warn)}
-.inspector{background:color-mix(in srgb,var(--ts-fg) 3%,transparent);padding:12px;border:1px solid var(--ts-line);border-radius:7px;margin:12px 0}
-.ins-head h2{font-size:16px;line-height:1.3}
-.ins-head .meta{font-size:12px}
-.ins-actions{display:flex;gap:6px;flex-shrink:0}
-.ins-close{min-width:32px;min-height:32px;font-size:20px}
-.ins-grid{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px 14px}
-.ins-m{font-size:12px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:1px;align-items:start}
-.ins-m span:first-child{overflow-wrap:break-word}
-.ins-m span:last-child{text-align:left;white-space:normal;overflow-wrap:break-word;font-weight:650}
-.ins-note{font-size:13px;line-height:1.45}
-.ins-why{font-size:12px;color:var(--ts-muted);margin:10px 0 0}
-.overlap-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;font-size:12px}
+/* Inline groups strip (medium <=6 groups) & key strip */
+.inline-groups{display:none;flex-wrap:wrap;gap:5px;margin:10px 0 0;align-items:center}
+.counts-key{display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:10px;padding-top:8px;border-top:1px solid var(--ts-grid);font-size:11.5px;color:var(--ts-muted)}
+
+/* Right Sticky Rail */
+.rail{position:sticky;top:16px;display:grid;gap:14px;min-width:0}
+.rail-card{background:var(--ts-card);border:1px solid var(--ts-line);border-radius:var(--ts-r);padding:12px 14px;min-width:0}
+.stat-strip{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--ts-muted)}
+.stat-strip b{color:var(--ts-ink);font-weight:650}
+.key-row{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;padding-top:8px;border-top:1px solid var(--ts-grid);font-size:11px;color:var(--ts-faint)}
+.key-item{display:inline-flex;align-items:center;gap:5px}
+.k-line{width:14px;height:0;border-top:2px solid var(--ts-ink)}
+.k-ring{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ts-ink)}
+.k-hol{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ts-muted)}
+.k-ref{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ts-muted);position:relative}
+.k-ref::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--ts-muted)}
+.k-con{width:14px;height:0;border-top:1.5px dashed var(--ts-warn)}
+.k-ramp{width:44px;height:7px;border-radius:2px;background:linear-gradient(90deg,#c7d2fe,#5b8def,#1e3f8f)}
+
+/* Interactive Group List */
+.rail-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.rail-link-btn{font:500 11px/1 var(--ts-sans);color:var(--ts-sel);background:transparent;border:0;padding:2px 4px;min-height:20px}
+.rail-link-btn:hover{text-decoration:underline;border-color:transparent}
+.grp-list{display:grid;gap:2px;max-height:268px;overflow-y:auto;padding-right:2px}
+.grp-row{
+  display:grid;grid-template-columns:18px minmax(0,1fr) auto auto;align-items:center;gap:5px;
+  padding:3px 5px;border-radius:4px;font-size:12px;color:var(--ts-ink);
+}
+.grp-row:hover{background:color-mix(in oklab,var(--ts-ink) 5%,transparent)}
+.grp-row.off{opacity:.42}
+.grp-row.solo{background:color-mix(in oklab,var(--ts-sel) 10%,transparent)}
+.grp-sw-btn{width:18px;height:18px;min-height:18px;padding:0;border:0;background:transparent;border-radius:3px}
+.grp-sw-btn:hover{background:color-mix(in oklab,var(--ts-ink) 10%,transparent)}
+.grp-name-btn{
+  border:0;background:transparent;padding:1px 0;min-height:20px;justify-content:flex-start;
+  text-align:left;font-size:12px;color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;width:100%;
+}
+.grp-name-btn:hover{border-color:transparent}
+.grp-solo-btn{
+  font:500 10px/1 var(--ts-mono);color:var(--ts-sel);border:1px solid transparent;background:transparent;
+  padding:2px 5px;min-height:18px;border-radius:3px;opacity:0;transition:opacity .1s;
+}
+.grp-row:hover .grp-solo-btn,.grp-row:focus-within .grp-solo-btn,.grp-row.solo .grp-solo-btn{opacity:1}
+.grp-solo-btn:hover{border-color:var(--ts-sel);background:color-mix(in oklab,var(--ts-sel) 10%,transparent)}
+.grp-cnt{font:11px var(--ts-mono);color:var(--ts-faint);padding-left:2px;min-width:18px;text-align:right}
+.grp-hint{font:10.5px var(--ts-mono);color:var(--ts-faint);margin-top:6px}
+
+/* Frontier Walk (Lens) */
+.walk-list{display:grid;gap:0}
+.walk-item{
+  width:100%;text-align:left;border:1px solid transparent;border-radius:var(--ts-rc);
+  background:transparent;padding:8px 9px;display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px 8px;align-items:start;position:relative;
+}
+.walk-item:hover{background:color-mix(in oklab,var(--ts-ink) 4%,transparent);border-color:var(--ts-line)}
+.walk-item.is-sel{background:color-mix(in oklab,var(--ts-sel) 9%,transparent);border-color:var(--ts-sel)}
+.walk-num{font:700 10.5px/18px var(--ts-mono);width:18px;height:18px;border-radius:9px;background:var(--ts-ink);color:var(--ts-plot);text-align:center;margin-top:1px}
+.walk-main{min-width:0;display:grid;gap:3px}
+.walk-eyebrow{font:600 9.5px/1 var(--ts-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ts-sel)}
+.walk-name{font-weight:600;font-size:12.5px;line-height:1.3;color:var(--ts-ink);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
+.walk-metrics{display:flex;flex-wrap:wrap;gap:3px 10px;font:11.5px/1.3 var(--ts-mono);color:var(--ts-muted)}
+.walk-metrics span{white-space:nowrap}
+.walk-metrics b{color:var(--ts-ink);font-weight:650}
+.walk-delta{
+  margin:3px 0 3px 26px;padding:5px 8px;border-left:2px solid var(--ts-sel);border-radius:0 4px 4px 0;
+  background:color-mix(in oklab,var(--ts-sel) 7%,transparent);
+  font:500 11px/1.4 var(--ts-mono);color:var(--ts-ink);
+}
+.walk-delta .wd-part{white-space:nowrap}
+.walk-empty{font-size:12px;color:var(--ts-muted);margin:0;line-height:1.45}
+
+/* Inspector (replaces Frontier Walk in rail/card) */
+.ins-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.ins-back{font:500 11.5px/1 var(--ts-sans);border:0;background:transparent;color:var(--ts-sel);padding:2px 0;min-height:22px}
+.ins-back:hover{text-decoration:underline}
+.ins-eyebrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:11px var(--ts-mono);color:var(--ts-faint);margin-bottom:4px}
+.ins-title{font:650 16px/1.25 var(--ts-display);color:var(--ts-ink);margin:0 0 6px;overflow-wrap:anywhere}
+.ins-why{font-size:12px;color:var(--ts-muted);margin:0 0 10px;line-height:1.45;padding:7px 9px;border-radius:var(--ts-rc);background:color-mix(in oklab,var(--ts-ink) 4%,transparent)}
+.ins-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-bottom:8px}
+.ins-m{border-bottom:1px solid var(--ts-grid);padding-bottom:4px;min-width:0}
+.ins-m .ml{display:block;font-size:10.5px;color:var(--ts-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-m .mv{display:block;font:600 12.5px/1.3 var(--ts-mono);color:var(--ts-ink);overflow-wrap:anywhere}
+.ins-all-btn{font:500 11.5px var(--ts-sans);color:var(--ts-sel);border:0;background:transparent;padding:2px 0;min-height:22px;margin-bottom:8px}
+.ins-all-btn:hover{text-decoration:underline}
+.overlap-list{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0 8px;font-size:11.5px;color:var(--ts-muted)}
 .overlap-list:empty{display:none}
-.compare{margin:12px 0;padding:12px 0;border-block:1px solid var(--ts-line)}
+.ins-tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}
+.ins-tags:empty{display:none}
+.ins-tag{font:10.5px var(--ts-mono);color:var(--ts-muted);background:color-mix(in oklab,var(--ts-ink) 6%,transparent);border-radius:4px;padding:2px 6px}
+.ins-note{font-size:12px;line-height:1.5;color:var(--ts-muted);margin:6px 0 0;white-space:pre-wrap;max-width:68ch;overflow-wrap:anywhere}
+.ins-note.clamped{display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}
+.ins-note-more{font:500 11.5px var(--ts-sans);color:var(--ts-sel);border:0;background:transparent;padding:3px 0 0;min-height:22px}
+.ins-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ins-links:empty{display:none}
+.ins-links a{
+  display:inline-flex;align-items:center;gap:4px;font:500 11.5px/1.2 var(--ts-sans);
+  color:var(--ts-ink);text-decoration:none;border:1px solid var(--ts-line);border-radius:var(--ts-rc);padding:5px 9px;
+}
+.ins-links a:hover{border-color:var(--ts-sel);color:var(--ts-sel)}
+.ins-links audio{width:100%;height:32px;margin-top:4px}
+
+/* Compare Tray */
+.compare{margin-top:20px;background:var(--ts-card);border:1px solid var(--ts-line);border-radius:var(--ts-r);padding:14px 16px}
 .compare[hidden]{display:none}
-.compare-header,.table-heading{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:8px}
-.compare-intro{margin:0 0 8px;font-size:12px;color:var(--ts-muted)}
-.compare-scroll{overflow:auto}
-.compare-table{table-layout:fixed;min-width:0;font-size:12px;width:100%}
-.compare-table th,.compare-table td{white-space:normal;text-align:left;overflow-wrap:anywhere;padding:8px;vertical-align:top}
-.compare-table th:first-child,.compare-table td:first-child{min-width:0;width:26%;color:var(--ts-muted)}
-.compare-table th{font-size:12px;text-transform:none;letter-spacing:0;position:static}
-.compare-table .best{color:var(--ts-ok);font-weight:650;background:color-mix(in srgb,var(--ts-ok) 9%,transparent)}
-.compare-table .delta{display:block;font-size:10px;color:var(--ts-muted);font-weight:400}
-.compare-table .remove{display:block;margin-top:5px;min-height:26px;padding:3px 7px;font-size:11px}
-.compare-table .out{display:block;color:var(--ts-warn);font-size:11px}
-.table-heading{margin-top:15px}
-.table-heading p{font-size:12px;color:var(--ts-muted);margin:0}
-.table-wrap{max-height:380px;border-top:1px solid var(--ts-line)}
-#table{table-layout:auto;min-width:0}
-#table th:first-child,#table td:first-child{min-width:180px;max-width:270px;position:sticky;left:0;z-index:1;background:var(--ts-bg)}
+.compare-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.compare-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pin-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;border:1px solid var(--ts-line);border-radius:var(--ts-rc);padding:3px 7px;background:var(--ts-plot)}
+.pin-letter{font:700 10px/16px var(--ts-mono);width:16px;height:16px;border-radius:8px;background:var(--ts-sel);color:#fff;text-align:center}
+.pin-pill button{border:0;background:transparent;padding:0 2px;min-height:18px;font-size:13px;color:var(--ts-muted)}
+.compare-intro{margin:0 0 10px;font-size:11.5px;color:var(--ts-faint)}
+.compare-scroll{overflow-x:auto}
+.compare-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;min-width:420px}
+.compare-table th,.compare-table td{padding:7px 10px;border-bottom:1px solid var(--ts-grid);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.compare-table th:first-child,.compare-table td:first-child{width:24%;color:var(--ts-muted);font-weight:500}
+.compare-table thead th{border-bottom:1px solid var(--ts-line);font-weight:600;color:var(--ts-ink)}
+.compare-table .best{color:var(--ts-ok);font-weight:650;background:color-mix(in oklab,var(--ts-ok) 9%,transparent)}
+.compare-table .delta{display:block;font:10.5px var(--ts-mono);color:var(--ts-faint);font-weight:400;margin-top:1px}
+.compare-table .out{display:block;font:10.5px var(--ts-mono);color:var(--ts-warn);font-weight:500}
+
+/* Configurations Table */
+.table-sec{margin-top:20px}
+.table-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.table-bar-l,.table-bar-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.table-wrap{
+  width:100%;overflow:auto;max-height:540px;border:1px solid var(--ts-line);border-radius:var(--ts-r);
+  background:var(--ts-bg);-webkit-overflow-scrolling:touch;
+}
+#table{border-collapse:collapse;width:100%;font-size:12.5px}
+#table th,#table td{padding:0 10px;border-bottom:1px solid var(--ts-grid);white-space:nowrap;text-align:right}
+#table tbody tr{height:38px}
+#table thead th{
+  position:sticky;top:0;z-index:2;background:var(--ts-bg);border-bottom:1px solid var(--ts-line);
+  padding:8px 10px;font:600 11px/1.25 var(--ts-sans);color:var(--ts-muted);white-space:normal;vertical-align:bottom;
+}
+#table th:first-child,#table td:first-child{
+  text-align:left;position:sticky;left:0;z-index:1;background:var(--ts-bg);
+  min-width:220px;max-width:440px;border-right:1px solid var(--ts-grid);
+}
+#table.sparse-tbl th:first-child,#table.sparse-tbl td:first-child{width:38%;max-width:340px}
 #table thead th:first-child{z-index:3}
-#table .name-cell{display:flex;align-items:center;gap:6px}
-#table .name-content{min-width:0;flex:1}
-#table .name-content .full-name{font-weight:550;overflow-wrap:anywhere}
-#table .name-content .sub-name{display:block;font-size:11px;color:var(--ts-muted)}
-#table .row-compare{padding:3px 7px;min-width:30px;min-height:30px;font-size:16px;border-radius:5px;flex-shrink:0}
-#table .row-compare[aria-pressed=true]{background:color-mix(in srgb,var(--ts-accent) 13%,transparent);border-color:var(--ts-accent)}
-#table th,#table td{font-size:12px}
-#table td{padding-block:9px}
-#table th{font-size:11px;letter-spacing:0;text-transform:none}
-#table tr.sel td:first-child,#table tr.hover td:first-child{background:color-mix(in srgb,var(--ts-accent) 10%,var(--ts-bg))}
-#table .primary-metric{font-weight:600}
-#table .badge{font-size:10px}
-#table .status-col{font-size:11px}
-#table .extra-metric{font-weight:400}
-#table .mobile-only{display:none}
-#mobile-columns{display:none}
-@media(max-width:600px){
-  body.standalone{padding:12px}
-  .decision-head{align-items:flex-start;flex-wrap:wrap}
-  .choices{gap:6px}
-  .choice{padding:9px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:98px}
-  .choice .value{font-size:17px}.choice .value small{display:inline;font-size:10px;margin-left:5px}
-  .choice .name{font-size:12px}
-  .choice .other{font-size:11px}
-  .axis-ctl select{max-width:calc(50vw - 54px)}
-  .inspector{padding:10px}
-  .ins-head h2{font-size:14px}
-  .ins-actions{flex-direction:column;align-items:stretch}
-  .ins-actions button{min-height:36px}
-  .plot-head{font-size:11px}
-  #mobile-columns{display:inline-block;min-height:34px}
-  #table:not(.all-columns){width:100%;table-layout:fixed}
-  #table:not(.all-columns) th:first-child,#table:not(.all-columns) td:first-child{min-width:0;width:46%;font-size:12px}
-  #table:not(.all-columns) .status-col,#table:not(.all-columns) .extra-metric{display:none}
-  #table:not(.all-columns) .primary-metric{width:27%;white-space:normal;overflow-wrap:anywhere;font-size:12px}
-  #table:not(.all-columns) .primary-metric button{white-space:normal}
-  #table .row-compare{font-size:14px;min-width:26px;min-height:32px;padding:3px}
-  #table .name-cell{gap:3px}
-  #table .row-dot{display:none}
-  .table-wrap{max-height:430px}
-  .compare-table th,.compare-table td{padding:6px 4px;font-size:11px}
-  .compare-table th:first-child,.compare-table td:first-child{width:25%}
+#table .sort{
+  font:inherit;color:inherit;border:0;background:transparent;padding:0;min-height:20px;
+  display:inline-flex;align-items:center;gap:3px;text-align:right;white-space:normal;
+}
+#table th:first-child .sort{text-align:left}
+#table .sort:hover{color:var(--ts-ink)}
+#table .sort .s-dir{font:10px var(--ts-mono);color:var(--ts-sel)}
+#table .name-cell{display:flex;align-items:center;gap:7px;min-width:0;width:100%}
+#table .name-body{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+#table .name-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:var(--ts-ink);min-width:0;max-width:100%}
+#table .name-badges{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}
+#table .name-meta{font:10px var(--ts-mono);color:var(--ts-faint);flex-shrink:0}
+#table tr.is-excl td{opacity:.72}
+#table tr.is-f2 td:first-child{box-shadow:inset 3px 0 0 var(--ts-ink)}
+#table tr.is-f2 td{background-color:color-mix(in oklab,var(--ts-ink) 3%,var(--ts-bg))}
+#table tr.is-fn:not(.is-f2) td:first-child{box-shadow:inset 2px 0 0 var(--ts-faint)}
+#table tr.is-f2 .name-txt{font-weight:650}
+#table th.obj-hdr .sort::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ts-bar);display:inline-block;margin-right:3px;flex-shrink:0}
+.tbl-key{display:inline-flex;align-items:center;gap:5px;font:11px var(--ts-mono);color:var(--ts-faint)}
+.tbl-key .obj-dot{width:6px;height:6px;border-radius:50%;background:var(--ts-bar);display:inline-block}
+#table .badge{font:600 9.5px/1 var(--ts-mono);padding:2px 4px;border-radius:3px;border:1px solid var(--ts-line);color:var(--ts-muted);flex-shrink:0}
+#table .badge.f2{border-color:var(--ts-ink);color:var(--ts-ink)}
+#table .badge.fn{border-color:var(--ts-muted);color:var(--ts-muted)}
+#table .row-pin{
+  min-height:22px;height:22px;width:22px;padding:0;font-size:13px;border-radius:4px;flex-shrink:0;
+  opacity:0;transition:opacity .1s;
+}
+#table tr:hover .row-pin,#table tr:focus-within .row-pin,#table .row-pin[aria-pressed=true]{opacity:1}
+@media(pointer:coarse){#table .row-pin{opacity:1;min-height:30px;height:30px;width:30px}}
+#table .row-pin[aria-pressed=true]{border-color:var(--ts-sel);background:color-mix(in oklab,var(--ts-sel) 14%,transparent);color:var(--ts-sel);font:700 10px var(--ts-mono)}
+#table td.na{color:var(--ts-faint)}
+#table td.obj-cell{
+  background-image:linear-gradient(to right,var(--ts-bar) var(--p,0%),color-mix(in oklab,var(--ts-ink) 10%,transparent) var(--p,0%));
+  background-size:min(130px,calc(100% - 20px)) 2.5px;background-repeat:no-repeat;background-position:right 10px bottom 4px;
+}
+#table .name-org{display:none;font:500 10.5px/1.2 var(--ts-sans);color:var(--ts-faint)}
+#table td.ax-col{font-weight:600;color:var(--ts-ink)}
+#table tr[data-id]{cursor:pointer}
+#table tr[data-id]:hover td,#table tr[data-id].is-hover td{background-color:color-mix(in oklab,var(--ts-ink) 4%,var(--ts-bg))}
+#table tr[data-id].is-sel td{background-color:color-mix(in oklab,var(--ts-sel) 10%,var(--ts-bg))}
+#table tr.is-dim{display:none}
+#table tr.not-plotted td:first-child .name-txt{color:var(--ts-faint)}
+#table:not(.all-cols) .extra-col{display:none}
+.empty{padding:24px 16px;text-align:center;color:var(--ts-muted);font-size:12.5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Swatch SVG helper */
+.sw-ico{width:10px;height:10px;display:inline-block;flex-shrink:0;vertical-align:middle}
+
+/* Container queries: Medium (560-1039px, e.g. T3 inline 728px) */
+@container ts (max-width:1039px){
+  .ts-src-inline{display:none}
+  .workspace{grid-template-columns:minmax(0,1fr);gap:14px}
+  #table th:first-child,#table td:first-child{max-width:290px}
+  #table tbody tr{height:auto}
+  #table td{padding:7px 9px}
+  #table .name-txt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+  .rail{position:static;gap:12px}
+  .rail-groups-card{display:none}
+  .rail-stats-card{display:none}
+  .counts-key{display:flex}
+  .inline-groups.show-inline{display:flex}
+  .tb-groups-btn.show-pop{display:inline-flex}
+  .chart-wrap{height:400px}
+  .table-wrap{max-height:420px}
+  .ins-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 }
 
-
-.plot-actions{display:flex;align-items:center;gap:10px}
-.plot-actions button{padding:5px 9px;border-radius:5px;white-space:nowrap}
-.objectives-note{font-size:11px;color:var(--ts-muted);margin:0 0 10px;line-height:1.5}
-.table-views{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:12px;color:var(--ts-muted)}
-.table-views button{border-radius:5px;min-height:32px}
-.table-views button[aria-pressed=true]{border-color:var(--ts-accent);color:var(--ts-fg)}
-#compare-ends{margin-left:auto;white-space:nowrap;border-radius:5px}
-.decision-head button[hidden]{display:none}
-@media(max-width:600px){
- .plot-head{flex-wrap:wrap;align-items:flex-start;gap:4px}
- .plot-actions{gap:12px}
- .plot-actions button{min-height:34px}
- .table-views span{width:100%}
- .table-views button{font-size:11px;min-height:34px;padding:4px 8px}
- .decision-head #compare-ends{margin:0;min-height:34px}
+/* Container queries: Narrow (<560px, e.g. 390px phone) */
+@container ts (max-width:559px){
+  .ts{padding:10px 10px 18px}
+  html[data-embed="1"] .ts{padding:4px 8px 14px}
+  h1{font-size:19px}
+  .toolbar{gap:6px}
+  .tb-left,.tb-right{gap:5px;width:100%}
+  .tb-left .search-wrap{flex:1;min-width:96px}
+  .tb-left .search-wrap input{width:100%;padding-right:18px}
+  .search-wrap .s-kbd{display:none}
+  .tb-lbl{display:none}
+  .chart-wrap{height:310px}
+  .axis-sel{max-width:160px;font-size:11.5px}
+  .axis-meta{font-size:10px}
+  .popover{width:100%;left:0;right:0}
+  .thr{grid-template-columns:minmax(72px,1fr) minmax(44px,1fr) 12px 58px 24px;gap:4px}
+  #table:not(.all-cols) .extra-col,#table:not(.all-cols) .mid-col:not(.obj-col){display:none}
+  #table thead th:not(:first-child){white-space:nowrap;padding:8px 5px;font-size:10.5px}
+  #table thead th:not(:first-child) .sort{white-space:nowrap;gap:2px}
+  #table tbody tr{height:auto}
+  #table td{padding:8px 5px 12px;vertical-align:middle}
+  #table td:first-child{vertical-align:top;padding:7px 7px}
+  #table th:first-child,#table td:first-child{min-width:148px;max-width:184px}
+  #table .name-cell{max-width:176px;align-items:flex-start}
+  #table .name-cell .sw-ico{margin-top:3px}
+  #table .name-body{flex-direction:column;align-items:flex-start;gap:2px}
+  #table .name-org{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  #table .name-txt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.22;font-size:12px}
+  #table td.obj-cell{background-size:calc(100% - 10px) 2.5px;background-position:right 5px bottom 5px}
 }
 </style>
 </head>
 <body>
 <main class="ts" id="ts">
   <header class="ts-head">
-    <h1 id="ts-title">Trade space</h1>
-    <p class="ts-desc" id="ts-desc"></p>
-    <p class="ts-src" id="ts-src"></p>
+    <div class="ts-head-top">
+      <h1 id="ts-title">Trade space</h1>
+      <span class="ts-src-inline" id="ts-src-inline"></span>
+    </div>
+    <div class="ts-desc-row">
+      <p class="ts-desc" id="ts-desc"></p>
+      <button type="button" class="ts-method-btn" id="btn-method" aria-expanded="false" hidden>Method &amp; source ▾</button>
+    </div>
+    <div class="ts-method-box" id="method-box" hidden>
+      <div id="method-body"></div>
+      <div class="m-src" id="method-src"></div>
+    </div>
   </header>
 
-  <div class="axes" role="group" aria-label="Plot axes">
-    <div class="axis-ctl"><label for="sel-x">X</label><select id="sel-x"></select></div>
-    <div class="axis-ctl"><label for="sel-y">Y</label><select id="sel-y"></select></div>
-    <button type="button" id="btn-swap" title="Swap axes">Swap</button>
-  </div>
-
-  <div class="frow quick" id="row-groups"><span class="lead">Groups</span></div>
-  <details class="filters" id="filters">
-    <summary id="filters-summary">Filters <b>· none</b></summary>
-    <div class="fbody">
-      <div class="frow" id="row-status"><span class="lead">Status</span></div>
-      <div class="frow"><span class="lead">Keep</span><div class="objrow" id="row-thresholds"></div></div>
-      <div class="frow"><span class="lead">Facets</span>
-        <label for="sel-color">Color</label>
-        <select id="sel-color" aria-label="Colour by"></select>
-        <label for="sel-size">Size</label>
-        <select id="sel-size" aria-label="Bubble size by"></select>
-        <button type="button" id="btn-reset">Reset filters</button>
+  <div class="toolbar" id="toolbar">
+    <div class="tb-left">
+      <div class="seg" id="cohort-seg" role="group" aria-label="Cohort" hidden></div>
+      <select id="sel-preset" aria-label="Saved views" hidden></select>
+      <div class="search-wrap">
+        <svg class="s-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.8"/><path d="M10.6 10.6 14 14"/></svg>
+        <input type="search" id="search-input" placeholder="Find…" aria-label="Search options">
+        <span class="s-kbd">/</span>
+        <button type="button" class="search-clear" id="search-clear" aria-label="Clear search" hidden>×</button>
       </div>
-      <div class="frow"><span class="lead">Frontier</span><div class="objrow" id="row-objectives"></div></div>
+      <button type="button" class="tb-groups-btn" id="btn-groups-pop" aria-expanded="false">Groups <span class="tb-btn-badge" id="groups-badge"></span> ▾</button>
     </div>
-  </details>
-
-  <div id="active-filters" class="active-filters" aria-label="Active constraints"></div>
-  <div class="plot-head"><span>Trade space · <span id="plot-description"></span></span><div class="plot-actions"><button id="complete-only" type="button" aria-pressed="false">Complete only</button><label><input id="fit-visible" type="checkbox"> Fit visible</label></div></div>
-  <div class="chart-wrap" id="chart-wrap">
-    <svg id="chart" role="group" aria-label="Trade space chart" height="330"></svg>
-    <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
-  </div>
-
-  <div class="counts" id="counts" aria-live="polite"></div>
-  <div class="legend" id="legend"></div>
-  <p class="objectives-note" id="objectives-note"></p>
-
-  <section class="decision" aria-label="Decision summary">
-    <div class="decision-head"><h2>Decision lens</h2><span id="decision-count"></span><button id="compare-ends" type="button" hidden>Compare ends</button></div>
-    <div class="choices" id="choices"></div>
-    <p class="decision-note" id="decision-note"></p>
-  </section>
-
-  <section class="inspector" id="inspector" aria-label="Row inspector" tabindex="-1" hidden>
-    <div class="ins-head">
-      <div><h2 id="ins-title"></h2><p class="meta" id="ins-meta"></p></div>
-      <div class="ins-actions"><button type="button" id="ins-compare" aria-pressed="false">Compare</button><button type="button" class="ins-close" id="ins-close" aria-label="Close inspector">×</button></div>
+    <div class="tb-right">
+      <button type="button" id="btn-filters" aria-expanded="false">Filters <span class="tb-btn-badge" id="filters-badge" hidden></span></button>
+      <div class="seg-wrap">
+        <span class="tb-lbl">Zoom</span>
+        <div class="seg" id="fit-seg" role="group" aria-label="Plot zoom">
+          <button type="button" data-fit="data" aria-pressed="true">Data</button>
+          <button type="button" data-fit="visible" aria-pressed="false">Visible</button>
+          <button type="button" data-fit="frontier" aria-pressed="false">Frontier</button>
+        </div>
+      </div>
+      <button type="button" id="complete-only" aria-pressed="false">Complete only</button>
     </div>
-    <div class="ins-grid" id="ins-grid"></div>
-    <p class="ins-why" id="ins-why"></p>
-    <div class="overlap-list" id="overlap-list"></div>
-    <p class="ins-note" id="ins-note"></p>
-    <div class="ins-links" id="ins-links"></div>
+
+    <div class="popover" id="pop-groups" hidden>
+      <div class="pop-head"><span class="kicker">Groups (click name to solo)</span><button type="button" class="rail-link-btn" id="pop-groups-all">All</button></div>
+      <div class="grp-list" id="pop-groups-list"></div>
+    </div>
+
+    <div class="popover" id="pop-filters" hidden>
+      <div class="pop-head"><span class="kicker">Filters &amp; Encoding</span><button type="button" class="rail-link-btn" id="btn-reset">Reset all</button></div>
+      <div class="pop-sec" id="sec-status"><span class="kicker">Status</span><div class="pop-row" id="row-status"></div></div>
+      <div class="pop-sec"><span class="kicker">Thresholds (keep rows meeting)</span><div class="thr-list" id="row-thresholds"></div><button type="button" class="pop-more-btn" id="btn-more-thr" hidden>+ More metrics</button></div>
+      <div class="pop-sec"><span class="kicker">Multi-objective frontier (ND)</span><div class="obj-grid" id="row-objectives"></div><button type="button" class="pop-more-btn" id="btn-more-obj" hidden>+ More objectives</button></div>
+      <div class="pop-sec"><span class="kicker">Color &amp; Size encoding</span><div class="pop-row"><select id="sel-color" aria-label="Color by"></select><select id="sel-size" aria-label="Size by"></select></div></div>
+    </div>
+  </div>
+
+  <div class="active-filters" id="active-filters" aria-label="Active constraints"></div>
+
+  <div class="workspace">
+    <div class="plot-col">
+      <div class="plot-card">
+        <div class="plot-top">
+          <div class="axis-select-wrap">
+            <span class="axis-arrow" id="y-dir">↑</span>
+            <select id="sel-y" class="axis-sel" aria-label="Y axis metric"></select>
+            <span class="axis-meta" id="y-meta"></span>
+          </div>
+          <span class="better-tag">
+            <button type="button" class="zoom-reset-btn" id="btn-zoom-reset" hidden>Reset zoom</button>
+            <span>Better ↗</span>
+          </span>
+        </div>
+        <div class="chart-wrap" id="chart-wrap">
+          <svg id="chart" role="application" aria-label="Trade space chart. Use arrow keys to move between points, Enter to inspect, c to pin."></svg>
+          <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+        </div>
+        <div class="plot-bottom">
+          <button type="button" class="swap-btn" id="btn-swap" title="Swap X and Y axes">⇄ Swap</button>
+          <div class="axis-select-wrap">
+            <select id="sel-x" class="axis-sel" aria-label="X axis metric"></select>
+            <span class="axis-meta" id="x-meta"></span>
+            <span class="axis-arrow" id="x-dir">→</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-ep-key" id="mobile-ep-key"></div>
+      <div class="inline-groups" id="inline-groups"></div>
+      <div class="counts-key" id="counts-key">
+        <div class="stat-strip" id="counts-inline"></div>
+        <div class="key-row" id="key-inline" style="margin:0;padding:0;border:0"></div>
+      </div>
+    </div>
+
+    <aside class="rail" id="rail" aria-label="Summary and inspector">
+      <div class="rail-card rail-stats-card">
+        <div class="stat-strip" id="counts-rail" aria-live="polite"></div>
+        <div class="key-row" id="key-rail"></div>
+      </div>
+
+      <div class="rail-card" id="rail-focus">
+        <section id="lens-pane" aria-label="Frontier walk">
+          <div class="rail-sec-head">
+            <span class="kicker" id="lens-kicker">Frontier walk</span>
+            <button type="button" class="rail-link-btn" id="compare-ends" hidden>Compare ends</button>
+          </div>
+          <div class="walk-list" id="walk-list"></div>
+        </section>
+
+        <section id="inspector" aria-label="Option inspector" tabindex="-1" hidden>
+          <div class="ins-top">
+            <button type="button" class="ins-back" id="ins-back">← Frontier</button>
+            <div style="display:flex;gap:5px">
+              <button type="button" id="ins-compare" aria-pressed="false">Compare</button>
+              <button type="button" id="ins-close" aria-label="Close inspector" style="width:28px;padding:0;font-size:15px">×</button>
+            </div>
+          </div>
+          <div class="ins-eyebrow" id="ins-eyebrow"></div>
+          <h2 class="ins-title" id="ins-title"></h2>
+          <p class="ins-why" id="ins-why"></p>
+          <div class="ins-grid" id="ins-grid"></div>
+          <button type="button" class="ins-all-btn" id="ins-all-btn" hidden></button>
+          <div class="overlap-list" id="overlap-list"></div>
+          <div class="ins-tags" id="ins-tags"></div>
+          <p class="ins-note clamped" id="ins-note"></p>
+          <button type="button" class="ins-note-more" id="ins-note-more" hidden>Show full note</button>
+          <div class="ins-links" id="ins-links"></div>
+        </section>
+      </div>
+
+      <div class="rail-card rail-groups-card" id="rail-groups-card">
+        <div class="rail-sec-head">
+          <span class="kicker">Groups</span>
+          <button type="button" class="rail-link-btn" id="rail-groups-all" hidden>Show all</button>
+        </div>
+        <div class="grp-list" id="rail-groups-list"></div>
+        <div class="grp-hint">Click name to solo · swatch to toggle</div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="compare" id="compare" aria-label="Comparison shortlist" hidden>
+    <div class="compare-head">
+      <div class="compare-chips" id="compare-chips"></div>
+      <button type="button" id="compare-clear">Clear</button>
+    </div>
+    <p class="compare-intro">Deltas vs A in raw units (pp for %). Green marks best among complete options.</p>
+    <div class="compare-scroll"><table class="compare-table" id="compare-table"></table></div>
   </section>
 
-  <section id="compare" class="compare" aria-label="Comparison shortlist" hidden>
-    <div class="compare-header"><h2>Compare <span id="compare-count"></span></h2><button id="compare-clear" type="button">Clear comparison</button></div>
-    <p class="compare-intro">First option is the reference. Green marks the best value among compared complete configurations. Partial, estimated and reference results remain visible but cannot win. Deltas are raw units (percentage points for percentages).</p>
-    <div class="compare-scroll"><table id="compare-table" class="compare-table"></table></div>
+  <section class="table-sec" aria-label="Configurations table">
+    <div class="table-bar">
+      <div class="table-bar-l">
+        <span class="kicker">Configurations</span>
+        <div class="seg" role="group" aria-label="Table rows">
+          <button type="button" id="table-all" aria-pressed="true">All</button>
+          <button type="button" id="table-pair" aria-pressed="false">2D front</button>
+          <button type="button" id="table-nd" aria-pressed="false">ND front</button>
+        </div>
+      </div>
+      <div class="table-bar-r">
+        <span class="tbl-key" id="tbl-obj-key"><span class="obj-dot"></span>Objective (bar = better)</span>
+        <button type="button" id="btn-all-cols" aria-pressed="false" hidden>All metrics</button>
+      </div>
+    </div>
+    <div id="compare-live" class="sr" role="status" aria-live="polite"></div>
+    <div class="table-wrap" id="table-wrap">
+      <table id="table"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+    </div>
+    <div class="empty" id="empty" hidden>No options match these filters. <button type="button" id="empty-reset">Reset filters</button></div>
   </section>
-  <div class="table-heading"><div><h2>Configurations</h2><p>Click a row or point to inspect; + to compare up to three.</p></div><button type="button" id="mobile-columns" aria-pressed="false">All metrics</button></div>
-  <div class="table-views" role="group" aria-label="Table rows">
-    <span>Show in table</span><button id="table-all" type="button" aria-pressed="true">All</button><button id="table-pair" type="button" aria-pressed="false">2-axis front</button><button id="table-nd" type="button" aria-pressed="false">Selected-objective front</button>
-  </div>
-  <div id="compare-live" class="sr" role="status" aria-live="polite"></div>
-  <div class="table-wrap" id="table-wrap">
-    <table id="table"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
-  </div>
-  <div class="empty" id="empty" hidden>No rows match these filters. <button type="button" id="empty-reset">Reset filters</button></div>
 </main>
 
 <script type="application/json" id="trade-data">__TRADE_DATA__</script>
@@ -373,470 +686,1842 @@ button:disabled{opacity:.45;cursor:not-allowed}
 'use strict';
 const $ = id => document.getElementById(id);
 const D = JSON.parse($('trade-data').textContent);
-const M = Object.assign(Object.create(null),Object.fromEntries(D.metrics.map(m => [m.id,m])));
-const groups = [...new Set(D.rows.map(r=>r.group))];
-const statuses = [...new Set(D.rows.map(r=>r.status))];
-const colors = ['#177e89','#da8640','#6277d5','#b5619e','#6b9251','#b05c55','#8a879f'];
-const groupColor = g => colors[groups.indexOf(g)%colors.length];
-const num = (r,k) => r.values[k] ?? null;
-const valid = (r,k) => num(r,k)!==null && (M[k].scale!=='log'||num(r,k)>0);
-const eligible = (r,ks) => r.status==='complete' && ks.every(k=>valid(r,k));
-const score = (r,k) => num(r,k)*(M[k].direction==='max'?1:-1);
-const dominates=(a,b,keys)=>keys.every(k=>score(a,k)>=score(b,k))&&keys.some(k=>score(a,k)>score(b,k));
+const M = Object.assign(Object.create(null), Object.fromEntries(D.metrics.map(m => [m.id, m])));
+const groups = (Array.isArray(D.groups) && D.groups.length
+  ? [...D.groups, ...D.rows.map(r => r.group).filter(g => !D.groups.includes(g))]
+  : [...new Set(D.rows.map(r => r.group))]).filter((v, i, a) => a.indexOf(v) === i);
+const statuses = [...new Set(D.rows.map(r => r.status))];
+const num = (r, k) => r.values[k] ?? null;
+const valid = (r, k) => num(r, k) !== null && (M[k].scale !== 'log' || num(r, k) > 0);
+const eligible = (r, ks) => r.status === 'complete' && ks.every(k => valid(r, k));
+const score = (r, k) => num(r, k) * (M[k].direction === 'max' ? 1 : -1);
+const dominates = (a, b, keys) => keys.every(k => score(a, k) >= score(b, k)) && keys.some(k => score(a, k) > score(b, k));
 function frontier(rows, keys) {
   if (!keys.length) return new Set();
-  const candidates = rows.filter(r=>eligible(r,keys));
-  return new Set(candidates.filter(a=>!candidates.some(b=>a!==b &&
-    dominates(b,a,keys)
-  )).map(r=>r.id));
+  const candidates = rows.filter(r => eligible(r, keys));
+  return new Set(candidates.filter(a => !candidates.some(b => a !== b && dominates(b, a, keys))).map(r => r.id));
 }
-function passes(row,state) {
-  return state.groups.has(row.group) && state.statuses.has(row.status) &&
-    Object.entries(state.thresholds).every(([k,t])=>num(row,k)!==null &&
-      (M[k].direction==='max'?num(row,k)>=t:num(row,k)<=t));
+function passes(row, state) {
+  return (!state.cohort || !row.cohort || row.cohort === state.cohort) &&
+    state.groups.has(row.group) && state.statuses.has(row.status) &&
+    Object.entries(state.thresholds).every(([k, t]) => num(row, k) !== null &&
+      (M[k].direction === 'max' ? num(row, k) >= t : num(row, k) <= t));
 }
-const state = {x:D.defaults.x,y:D.defaults.y,groups:new Set(groups),statuses:new Set(statuses),
-  thresholds:{},objectives:new Set(D.defaults.objectives),color:'',size:'',sort:D.defaults.y,fit:false,pins:[],allColumns:false,tableMode:"all",
-  ascending:M[D.defaults.y].direction==='min',selected:null};
+const state = {
+  cohort: D.cohorts?.length ? (D.defaults.cohort || D.cohorts[0].id) : '',
+  x: D.defaults.x, y: D.defaults.y,
+  groups: new Set(groups), statuses: new Set(statuses),
+  thresholds: {}, objectives: new Set(D.defaults.objectives),
+  color: '', size: '', sort: D.defaults.y,
+  ascending: M[D.defaults.y].direction === 'min',
+  fitMode: 'data', zoom: null,
+  pins: [], allColumns: false, tableMode: 'all',
+  selected: null, hovered: null, hoverGroup: null,
+  search: '', showAllThr: false, showAllObj: false, showAllInsMetrics: false, noteExpanded: false
+};
+
 const options = new URLSearchParams(location.search);
-if(!getComputedStyle(document.documentElement).getPropertyValue('--foreground').trim())document.body.classList.add('standalone');
-state.fit=options.get('fit')==='1';
-if(['all','pair','nd'].includes(options.get('table')))state.tableMode=options.get('table');
-try{const pins=JSON.parse(options.get('pins')||'[]');if(Array.isArray(pins))state.pins=[...new Set(pins.filter(id=>D.rows.some(r=>r.id===id)))].slice(0,3);}catch{}
-for (const k of ['x','y','color','size','sort']) {
-  const v=options.get(k); if (v && (v in M || (k==='sort' && ['label','status'].includes(v)))) state[k]=v;
+if (options.get('fit') === '1' || options.get('fit') === 'visible') state.fitMode = 'visible';
+else if (options.get('fit') === 'frontier') state.fitMode = 'frontier';
+if (['all', 'pair', 'nd'].includes(options.get('table'))) state.tableMode = options.get('table');
+if (options.get('cols') === 'all') state.allColumns = true;
+if (options.get('q')) state.search = options.get('q');
+if (options.get('select') && D.rows.some(r => r.id === options.get('select'))) state.selected = options.get('select');
+if (options.get('cohort') && D.cohorts?.some(c => c.id === options.get('cohort'))) state.cohort = options.get('cohort');
+try {
+  const pins = JSON.parse(options.get('pins') || '[]');
+  if (Array.isArray(pins)) state.pins = [...new Set(pins.filter(id => D.rows.some(r => r.id === id)))].slice(0, 3);
+} catch {}
+for (const k of ['x', 'y', 'color', 'size', 'sort']) {
+  const v = options.get(k);
+  if (v && (v in M || (k === 'sort' && ['label', 'status'].includes(v)))) state[k] = v;
 }
-if(state.x===state.y) state.y=D.metrics.find(m=>m.id!==state.x).id;
-for(const [key,all] of [['groups',groups],['statuses',statuses],['objectives',Object.keys(M)]]) {
-  if(options.has(key)) {
-    try {const selected=JSON.parse(options.get(key)); if(Array.isArray(selected)) state[key]=new Set(selected.filter(v=>all.includes(v)));} catch {}
+if (state.x === state.y) state.y = D.metrics.find(m => m.id !== state.x).id;
+for (const [key, all] of [['groups', groups], ['statuses', statuses], ['objectives', Object.keys(M)]]) {
+  if (options.has(key)) {
+    try {
+      const sel = JSON.parse(options.get(key));
+      if (Array.isArray(sel)) state[key] = new Set(sel.filter(v => all.includes(v)));
+    } catch {}
   }
 }
-if(options.has('thresholds')) {
-  try {const fs=JSON.parse(options.get('thresholds')); for(const [k,v] of Object.entries(fs)) if(k in M&&Number.isFinite(v)) state.thresholds[k]=v;}catch{}
+if (options.has('thresholds')) {
+  try {
+    const fs = JSON.parse(options.get('thresholds'));
+    for (const [k, v] of Object.entries(fs)) if (k in M && Number.isFinite(v)) state.thresholds[k] = v;
+  } catch {}
 }
-if(options.has('asc')) state.ascending=options.get('asc')==='1';
+if (options.has('asc')) state.ascending = options.get('asc') === '1';
+
 function syncUrl() {
-  const q=new URLSearchParams();
-  for(const k of ['x','y','color','size','sort']) if(state[k]) q.set(k,state[k]);
-  for(const [k,all] of [['groups',groups],['statuses',statuses]])if(state[k].size!==all.length)q.set(k,JSON.stringify([...state[k]]));
-  q.set('objectives',JSON.stringify([...state.objectives]));
-  q.set('thresholds',JSON.stringify(state.thresholds));q.set('asc',state.ascending?'1':'0');if(state.fit)q.set('fit','1');if(state.tableMode!=='all')q.set('table',state.tableMode);if(state.pins.length)q.set('pins',JSON.stringify(state.pins));
-  // Some inline viewers sandbox history; the standalone file still supports shareable state.
-  try {history.replaceState(null,'','?'+q.toString());} catch {}
+  const q = new URLSearchParams();
+  if (state.cohort) q.set('cohort', state.cohort);
+  for (const k of ['x', 'y', 'color', 'size', 'sort']) if (state[k]) q.set(k, state[k]);
+  for (const [k, all] of [['groups', groups], ['statuses', statuses]]) {
+    if (state[k].size !== all.length) q.set(k, JSON.stringify([...state[k]]));
+  }
+  q.set('objectives', JSON.stringify([...state.objectives]));
+  if (Object.keys(state.thresholds).length) q.set('thresholds', JSON.stringify(state.thresholds));
+  q.set('asc', state.ascending ? '1' : '0');
+  if (state.fitMode === 'visible') q.set('fit', '1');
+  else if (state.fitMode === 'frontier') q.set('fit', 'frontier');
+  if (state.tableMode !== 'all') q.set('table', state.tableMode);
+  if (state.allColumns) q.set('cols', 'all');
+  if (state.search) q.set('q', state.search);
+  if (state.pins.length) q.set('pins', JSON.stringify(state.pins));
+  try { history.replaceState(null, '', '?' + q.toString()); } catch {}
 }
-const el=(tag,attrs={},children=[])=>{
-  const e=document.createElement(tag);
-  for(const [k,v] of Object.entries(attrs)){if(k==='text') e.textContent=v;else if(k==='class') e.className=v;else e.setAttribute(k,v);}
-  for(const c of children) e.append(c);
+
+const el = (tag, attrs = {}, children = []) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'text') e.textContent = v;
+    else if (k === 'class') e.className = v;
+    else e.setAttribute(k, v);
+  }
+  for (const c of children) e.append(c);
   return e;
 };
-const svg=(tag,attrs={},text)=>{
-  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
-  for(const [k,v] of Object.entries(attrs)) e.setAttribute(k,v);
-  if(text!==undefined)e.textContent=text;return e;
+const svg = (tag, attrs = {}, text) => {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  return e;
 };
-function fmt(k,v,axis=false,units=!axis){
-  if(v===null||v===undefined)return '—';
-  const m=M[k];
-  let n=Math.abs(v)<0.00001&&v!==0?(axis?v.toExponential(1):String(v)):new Intl.NumberFormat('en-US',{maximumSignificantDigits:axis?4:21}).format(v);
-  if(m.format==='percent'&&v!==100&&Number(n.replaceAll(',',''))===100)n=String(v);
-  return m.format==='currency'?'$'+n:m.format==='percent'?n+'%':n+(units?' '+m.unit:'');
+
+function fmt(k, v, axis = false, units = !axis) {
+  if (v === null || v === undefined) return '—';
+  const m = M[k];
+  let n = Math.abs(v) < 0.00001 && v !== 0 ? (axis ? v.toExponential(1) : String(v)) : new Intl.NumberFormat('en-US', { maximumSignificantDigits: axis ? 4 : 21 }).format(v);
+  if (m.format === 'percent' && v !== 100 && Number(n.replaceAll(',', '')) === 100) n = String(v);
+  return m.format === 'currency' ? '$' + n : m.format === 'percent' ? n + '%' : n + (units ? ' ' + m.unit : '');
 }
 const direction=k=>M[k].direction==='max'?'↑':'↓';
-function populateSelect(id,blank,field){
-  const s=$(id);s.replaceChildren();
-  if(blank)s.append(el('option',{value:'',text:blank}));
-  for(const m of D.metrics)s.append(el('option',{value:m.id,text:m.label+' ('+direction(m.id)+')'}));
-  s.value=state[field]; s.addEventListener('change',()=>{
-    const old=state[field];state[field]=s.value;
-    if(field==='x'&&state.x===state.y)state.y=old;
-    if(field==='y'&&state.x===state.y)state.x=old;
-    if(field==='y'){state.sort=state.y;state.ascending=M[state.y].direction==='min';}
-    updateControls();draw();
-  });
-}
-function chip(label,value,set,box,color){
-  const b=el('button',{type:'button',class:'chip','aria-pressed':set.has(value),text:label});
-  if(color){const dot=el('span',{class:'dot'});dot.style.background=color;b.prepend(dot);}
-  b.addEventListener('click',()=>{set.has(value)?set.delete(value):set.add(value);b.setAttribute('aria-pressed',set.has(value));draw();});box.append(b);
-}
-function updateControls(){
-  for(const f of ['x','y','color','size']) $('sel-'+f).value=state[f];
-  for(const [id,values,key] of [['row-groups',groups,'groups'],['row-status',statuses,'statuses']]){
-    const box=$(id);box.querySelectorAll('button').forEach(b=>b.remove());
-    for(const v of values) chip(v,v,state[key],box,key==='groups'?groupColor(v):null);
-  }
-  const obj=$('row-objectives');obj.replaceChildren();
-  for(const m of D.metrics){
-    const input=el('input',{type:'checkbox',value:m.id});input.checked=state.objectives.has(m.id);
-    input.addEventListener('change',()=>{input.checked?state.objectives.add(m.id):state.objectives.delete(m.id);draw();});
-    obj.append(el('label',{},[input,m.label]));
-  }
-  const th=$('row-thresholds');th.replaceChildren();
-  for(const m of D.metrics){
-    const input=el('input',{type:'number',step:'any','aria-label':m.label+' threshold',placeholder:'Any',
-      value:state.thresholds[m.id]??''});
-    const vals=[...new Set(D.rows.map(r=>num(r,m.id)).filter(v=>v!==null))].sort((a,b)=>m.direction==='max'?a-b:b-a);
-    const worst=vals[0]??0,min=Math.min(...vals, worst),max=Math.max(...vals,worst);
-    const thresholdText=()=>m.id in state.thresholds?(m.direction==='max'?'At least ':'At most ')+fmt(m.id,state.thresholds[m.id]):'Any value; no threshold set.';
-    const help=el('span',{class:'sr',id:'threshold-help-'+D.metrics.indexOf(m),text:thresholdText()});
-    // Keep native slider value in metric units, not the index of an observed value.
-    // Pointer movement snaps to observed values; arrows traverse those values.
-    const range=el('input',{type:'range',min,max,step:'any',dir:m.direction==='min'?'rtl':'ltr',value:state.thresholds[m.id]??worst,
-      'aria-label':m.label+' threshold slider','aria-describedby':help.id,'aria-valuetext':thresholdText()});
-    range.disabled=vals.length<2;
-    const b=el('button',{type:'button',text:'×','aria-label':'Clear '+m.label+' threshold'});
-    const row=el('div',{class:'thr'+(m.id in state.thresholds?' on':'')},[
-      el('span',{class:'tname',text:m.label,title:m.label+' · '+m.unit}),range,el('span',{text:m.direction==='max'?'≥':'≤'}),input,b,help]);
-    const sync=()=>{
-      range.value=state.thresholds[m.id]??worst;
-      help.textContent=thresholdText();range.setAttribute('aria-valuetext',thresholdText());
-      b.disabled=!(m.id in state.thresholds);row.classList.toggle('on',!b.disabled);
-    };
-    const setThreshold=v=>{if(v===undefined)delete state.thresholds[m.id];else state.thresholds[m.id]=v;input.value=v??'';sync();draw();};
-    input.addEventListener('input',()=>{
-      if(input.value==='')delete state.thresholds[m.id];
-      else if(Number.isFinite(input.valueAsNumber))state.thresholds[m.id]=input.valueAsNumber;
-      sync();draw();
-    });
-    range.addEventListener('input',()=>{
-      const v=Number(range.value);
-      const closest=vals.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a,worst);
-      setThreshold(closest);
-    });
-    range.addEventListener('keydown',e=>{
-      if(!['ArrowRight','ArrowUp','ArrowLeft','ArrowDown','Home','End'].includes(e.key))return;
-      e.preventDefault();
-      if(e.key==='Home'){setThreshold(undefined);return;}
-      if(e.key==='End'){setThreshold(vals.at(-1));return;}
-      const forward=e.key==='ArrowRight'||e.key==='ArrowUp',current=state.thresholds[m.id];
-      if(current===undefined){if(forward)setThreshold(vals[0]);return;}
-      const better=v=>m.direction==='max'?v>current:v<current;
-      const worse=v=>m.direction==='max'?v<current:v>current;
-      if(forward){const next=vals.find(better);if(next!==undefined)setThreshold(next);}
-      else setThreshold([...vals].reverse().find(worse));
-    });
-    b.addEventListener('click',()=>setThreshold(undefined));
-    sync();
-    th.append(row);
-  }
-}
-function reset(){
-  state.groups=new Set(groups);state.statuses=new Set(statuses);state.thresholds={};state.tableMode='all';updateControls();draw();
-}
-const rawDomain=(k,rows=D.rows)=>{
-  const vs=rows.filter(r=>valid(r,k)).map(r=>num(r,k));
-  return vs.length?[Math.min(...vs),Math.max(...vs)]:M[k].scale==='log'?[1,10]:[0,1];
-};
-function makeScale(k,lowPx,highPx){
-  const m=M[k],log=m.scale==='log',transform=log?Math.log10:v=>v,inverse=log?v=>10**v:v=>v;
-  const raw=rawDomain(k,state.fit&&plotRows.length?plotRows:D.rows);let lo=transform(raw[0]),hi=transform(raw[1]);
-  const pad=(hi-lo || (log?1:Math.max(1,Math.abs(lo))))*.09;lo-=pad;hi+=pad;
-  if(!log&&raw[0]>=0)lo=Math.max(0,lo);
-  const step=(hi-lo)/5, magnitude=10**Math.floor(Math.log10(step));
-  const nice=([1,2,2.5,5,10].find(n=>n*magnitude>=step)||10)*magnitude;
-  const ticks=[];
-  if(log){
-    for(let exp=Math.floor(lo);exp<=Math.ceil(hi);exp++)for(const mult of [1,3]){const v=mult*10**exp;if(Math.log10(v)>=lo&&Math.log10(v)<=hi)ticks.push(v);}
-    if(ticks.length<2){ticks.length=0;for(let v=Math.ceil(lo/nice)*nice;v<=hi+1e-9;v+=nice)ticks.push(inverse(v));}
-    if(ticks.length>7){const stride=Math.ceil(ticks.length/6);const fewer=ticks.filter((_,i)=>i%stride===0);ticks.splice(0,ticks.length,...fewer);}
-  }else for(let v=Math.ceil(lo/nice)*nice;v<=hi+1e-9;v+=nice)ticks.push(inverse(v));
-  const at=v=>{const t=(transform(v)-lo)/(hi-lo);return lowPx+(highPx-lowPx)*(m.direction==='max'?t:1-t);};
-  return {at,ticks,contains:v=>Number.isFinite(transform(v))&&transform(v)>=lo&&transform(v)<=hi};
-}
-function ratio(k,r){
-  if(!valid(r,k))return null;
-  const [lo,hi]=rawDomain(k);
-  const t=M[k].scale==='log'?Math.log10:v=>v;
-  return lo===hi?.5:(t(num(r,k))-t(lo))/(t(hi)-t(lo));
-}
-function pointColor(r){
-  if(!state.color)return groupColor(r.group);
-  const t=ratio(state.color,r);if(t===null)return 'var(--ts-faint)';
-  // Linear lightness with actual (not rank) scale values.
-  return 'hsl(218 68% '+(78-47*t)+'%)';
-}
-function pointRadius(r){const t=state.size?ratio(state.size,r):null;return t===null?5.5:Math.sqrt(16+105*t);}
-let plotRows=[],visibleRows=[],front2=new Set(),frontN=new Set(),positions=new Map(),lastTrigger=null,tipSuppressed=false;
-function labelShort(label,max=32){
-  if(label.length<=max)return label;
-  const sep=label.lastIndexOf(' · ');
-  if(sep>0){const tail=label.slice(sep+3),space=max-tail.length-3;
-    if(space>=4){const head=label.slice(0,sep);return (head.length<=space?head:head.slice(0,space-1)+'…')+' · '+tail;}}
-  const a=Math.floor((max-1)*.5);return label.slice(0,a)+'…'+label.slice(-(max-1-a));
-}
-const colocated=r=>plotRows.filter(p=>num(p,state.x)===num(r,state.x)&&num(p,state.y)===num(r,state.y));
-const tip=$('tooltip'),chart=$('chart'),inspector=$('inspector');
-function showTip(r) {
-  if(tipSuppressed)return;
-  const pos=positions.get(r.id); if(!pos)return;
-  tip.replaceChildren(el('div',{class:'tt-h',text:r.label}),
-    el('div',{class:'tt-r',text:r.group+' · '+r.status}));
-  for(const k of new Set([state.x,state.y,...state.objectives])){
-    tip.append(el('div',{class:'tt-r'},[M[k].label,el('b',{text:fmt(k,num(r,k))})]));
-  }
-  if(colocated(r).length>1)tip.append(el('div',{class:'tt-r',text:colocated(r).length+' configurations at this point · click to inspect'}));
-  if(front2.has(r.id)||frontN.has(r.id))tip.append(el('div',{class:'tt-r',text:[front2.has(r.id)?'2D frontier':'',frontN.has(r.id)?'Selected-objective frontier':''].filter(Boolean).join(' · ')}));
-  tip.hidden=false;
-  const w=$('chart-wrap').clientWidth;
-  tip.style.left=Math.max(4,Math.min(w-tip.offsetWidth-4,pos[0]+13))+'px';
-  tip.style.top=Math.max(4,Math.min(330-tip.offsetHeight-4,pos[1]-tip.offsetHeight/2))+'px';
-  highlight(r.id,true);
-}
-function highlight(id,on){
-  for(const e of document.querySelectorAll('[data-id]'))if(e.dataset.id===id)e.classList.toggle('hover',on);
-}
-function hideTip(){tip.hidden=true;document.querySelectorAll('.hover').forEach(e=>e.classList.remove('hover'));}
-function safeLink(url){
-  // Absolute HTTPS or a local relative artifact path, never javascript/data/protocol-relative.
-  if(typeof url!=='string'||!url||/[\u0000-\u0020\\]/.test(url)||url.startsWith('//'))return null;
-  if(/^https:\/\//i.test(url)||!/^([a-z][a-z0-9+.-]*:)/i.test(url))return url;
-  return null;
-}
-function updateInspector(){
-  const r=visibleRows.find(r=>r.id===state.selected);
-  for(const e of document.querySelectorAll('[data-id]'))e.classList.toggle('sel',e.dataset.id===state.selected);
-  if(!r){state.selected=null;inspector.hidden=true;$('ins-links').replaceChildren();return;}
-  inspector.hidden=false;$('ins-title').textContent=r.label;
-  $('ins-meta').textContent=[r.group,r.status,front2.has(r.id)?'2D frontier':null,frontN.has(r.id)?'Selected-objective frontier':null].filter(Boolean).join(' · ');
-  $('ins-grid').replaceChildren(...D.metrics.map(m=>el('div',{class:'ins-m'},[
-    el('span',{text:m.label}),el('span',{text:fmt(m.id,num(r,m.id))})])));
-  const objectives=[...state.objectives],eligibleRows=visibleRows.filter(p=>eligible(p,objectives));
-  const blockers=eligible(r,objectives)&&objectives.length?eligibleRows.filter(p=>dominates(p,r,objectives)):[];
-  $('ins-why').textContent=r.status!=='complete'?'Not frontier-eligible: '+r.status+' result.':!objectives.length?'No selected objectives.':!eligible(r,objectives)?'Not frontier-eligible: selected objective measurement missing.':blockers.length?'Dominated on selected objectives by '+blockers.slice(0,3).map(p=>p.label).join('; ')+(blockers.length>3?' and '+(blockers.length-3)+' more.':'.'):'No visible complete option is as good on every selected objective and strictly better on one.';
-  const ties=colocated(r).filter(p=>p.id!==r.id);
-  $('overlap-list').replaceChildren();
-  if(ties.length){$('overlap-list').append(el('span',{text:'Same plotted point:'}));for(const p of ties){const b=el('button',{type:'button',text:p.label});b.addEventListener('click',()=>selectRow(p.id));$('overlap-list').append(b);}}
-  updatePinButton($('ins-compare'),r.id,true);
-  $('ins-note').textContent=r.note||'';
-  $('ins-links').replaceChildren();
-  for(const link of r.links||[]){const url=safeLink(link.url);if(url)$('ins-links').append(el('a',{href:url,target:'_blank',rel:'noopener noreferrer',text:link.label}));}
-  const audio=safeLink(r.audio);
-  if(audio)$('ins-links').append(el('audio',{src:audio,controls:'',preload:'none','aria-label':'Audio evidence'}));
-}
-function selectRow(id,trigger=null){
-  hideTip();state.selected=state.selected===id?null:id;lastTrigger=trigger;updateInspector();
-  if(trigger&&state.selected)inspector.focus();
-}
-function dismiss(restore=false){tipSuppressed=true;hideTip();state.selected=null;updateInspector();if(restore&&lastTrigger?.isConnected){lastTrigger.focus();hideTip();}lastTrigger=null;}
 
-function drawChart(){
-  hideTip();chart.replaceChildren();positions=new Map();
-  const W=Math.max(240,$('chart-wrap').clientWidth),H=330,P={l:58,r:18,t:21,b:48};
-  chart.setAttribute('viewBox','0 0 '+W+' '+H);
-  const x=makeScale(state.x,P.l,W-P.r),y=makeScale(state.y,H-P.b,P.t);
-  for(const v of x.ticks){
-    const px=x.at(v);chart.append(svg('line',{x1:px,y1:P.t,x2:px,y2:H-P.b,class:'tick'}),
-      svg('text',{x:px,y:H-P.b+15,'text-anchor':'middle',class:'axis-t'},fmt(state.x,v,true)));
+function fmtShort(k, v, withUnit = true, fixedDec = null) {
+  if (v === null || v === undefined) return '—';
+  const m = M[k];
+  const abs = Math.abs(v);
+  let numStr;
+  if (abs > 0 && abs < 0.0001) {
+    numStr = v.toExponential(1);
+  } else if (abs > 0 && abs < 0.01 && fixedDec === null && m.decimals === undefined) {
+    numStr = Number(v.toPrecision(2)).toString();
+  } else if (abs >= 1e9) {
+    numStr = (v / 1e9).toPrecision(3).replace(/\.?0+$/, '') + 'B';
+  } else if (abs >= 1e6) {
+    numStr = (v / 1e6).toPrecision(3).replace(/\.?0+$/, '') + 'M';
+  } else if (abs >= 1e4) {
+    numStr = (v / 1e3).toPrecision(3).replace(/\.?0+$/, '') + 'K';
+  } else if (fixedDec !== null) {
+    numStr = new Intl.NumberFormat('en-US', { minimumFractionDigits: fixedDec, maximumFractionDigits: fixedDec }).format(v);
+  } else if (m.decimals !== undefined) {
+    numStr = new Intl.NumberFormat('en-US', { minimumFractionDigits: m.decimals, maximumFractionDigits: m.decimals }).format(v);
+  } else {
+    const dec = abs >= 100 ? 0 : abs >= 10 ? 1 : 2;
+    numStr = new Intl.NumberFormat('en-US', { maximumFractionDigits: dec }).format(v);
   }
-  for(const v of y.ticks){
-    const py=y.at(v);chart.append(svg('line',{x1:P.l,y1:py,x2:W-P.r,y2:py,class:'tick'}),
-      svg('text',{x:P.l-7,y:py+3,'text-anchor':'end',class:'axis-t'},fmt(state.y,v,true)));
+  if (m.format === 'currency') return '$' + numStr;
+  if (m.format === 'percent') return numStr + '%';
+  if (m.unit && m.unit.startsWith('$')) {
+    const suffix = m.unit.slice(1);
+    return '$' + numStr + (withUnit ? suffix : '');
   }
-  for(const [k,scale,horizontal] of [[state.x,x,false],[state.y,y,true]]){
-    const v=state.thresholds[k];if(v===undefined||!scale.contains(v))continue;
-    const pos=scale.at(v);
-    chart.append(svg('line',horizontal?{x1:P.l,y1:pos,x2:W-P.r,y2:pos,class:'constraint-line'}:{x1:pos,y1:P.t,x2:pos,y2:H-P.b,class:'constraint-line'}));
-    chart.append(svg('text',horizontal?{x:W-P.r-4,y:pos-5,'text-anchor':'end',class:'constraint-text'}:{x:pos+4,y:P.t+10,class:'constraint-text'},(M[k].direction==='min'?'≤ ':'≥ ')+fmt(k,v,false,false)));
+  if (!withUnit || !m.unit) return numStr;
+  if (m.unit.length <= 2) return numStr + m.unit;
+  return numStr;
+}
+
+const isDark = () => document.documentElement.dataset.scheme === 'dark';
+const groupIdx = g => groups.indexOf(g);
+const groupColor = g => {
+  const i = groupIdx(g);
+  return i >= 16 ? 'var(--ts-faint)' : `var(--ts-c${i % 8})`;
+};
+const groupShape = g => groupIdx(g) >= 8 && groupIdx(g) < 16 ? 'diamond' : 'circle';
+const swatchSvg = (g, status = 'complete', size = 10) => {
+  const s = svg('svg', { class: 'sw-ico', viewBox: '0 0 12 12', width: size, height: size });
+  const c = groupColor(g), shape = groupShape(g);
+  const hollow = status !== 'complete';
+  if (shape === 'diamond') {
+    s.append(svg('polygon', { points: '6,1 11,6 6,11 1,6', fill: hollow ? 'none' : c, stroke: c, 'stroke-width': hollow ? 1.6 : 0.8 }));
+  } else {
+    s.append(svg('circle', { cx: 6, cy: 6, r: 4.3, fill: hollow ? 'none' : c, stroke: c, 'stroke-width': hollow ? 1.6 : 0.8 }));
   }
-  chart.append(svg('path',{d:'M'+P.l+' '+P.t+'V'+(H-P.b)+'H'+(W-P.r),class:'axisline',fill:'none'}));
-  const axisName=k=>M[k].label+' · '+M[k].unit+(M[k].scale==='log'?' · log':'')+' · '+direction(k)+' better';
-  chart.append(svg('text',{x:(P.l+W-P.r)/2,y:H-7,'text-anchor':'middle',class:'axis-title'},axisName(state.x)),
-    svg('text',{x:11,y:(P.t+H-P.b)/2,transform:'rotate(-90 11 '+((P.t+H-P.b)/2)+')','text-anchor':'middle',class:'axis-title'},axisName(state.y)),
-    svg('text',{x:W-P.r,y:12,'text-anchor':'end',class:'axis-title'},'Better ↗'));
-  for(const r of plotRows)positions.set(r.id,[x.at(num(r,state.x)),y.at(num(r,state.y))]);
-  const line=plotRows.filter(r=>front2.has(r.id)).map(r=>positions.get(r.id)).sort((a,b)=>a[0]-b[0]);
-  if(line.length>1)chart.append(svg('polyline',{points:line.map(p=>p.join(',')).join(' '),class:'frontier-line'}));
-  for(const r of [...plotRows].sort((a,b)=>pointRadius(b)-pointRadius(a))){
-    const [cx,cy]=positions.get(r.id),rad=pointRadius(r);
-    const g=svg('g',{class:'pt'+(r.status==='complete'?'':' dim')+(front2.has(r.id)?'':' nofrontier'),
-      'data-id':r.id,tabindex:0,role:'button','aria-label':r.label+', '+r.status+', '+M[state.x].label+' '+fmt(state.x,num(r,state.x))+', '+M[state.y].label+' '+fmt(state.y,num(r,state.y))});
-    const attrs={cx,cy,r:rad,fill:pointColor(r),class:'core'};
-    if(frontN.has(r.id))g.append(svg('circle',{cx,cy,r:rad+5,class:'ring'}));
-    if(front2.has(r.id))g.append(svg('circle',{cx,cy,r:rad+2,class:'pair-ring'}));
-    if(r.status==='complete')g.append(svg('circle',attrs));
-    else g.append(svg('rect',{x:cx-rad,y:cy-rad,width:rad*2,height:rad*2,rx:1,fill:'none',stroke:pointColor(r),'stroke-width':2}));
-    g.append(svg('circle',{cx,cy,r:Math.max(13,rad+4),fill:'transparent',class:'hit'}));
-    g.addEventListener('pointerenter',()=>showTip(r));g.addEventListener('pointermove',()=>{if(tip.hidden)showTip(r);});g.addEventListener('pointerleave',hideTip);
-    g.addEventListener('focus',()=>showTip(r));g.addEventListener('blur',hideTip);
-    g.addEventListener('click',()=>selectRow(r.id));
-    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectRow(r.id,g);}});
-    chart.append(g);
-  }
-  const overlapping=new Map();
-  for(const r of plotRows){const pos=positions.get(r.id),key=pos.join(',');if(!overlapping.has(key))overlapping.set(key,[]);overlapping.get(key).push(r);}
-  for(const rs of overlapping.values())if(rs.length>1){const [cx,cy]=positions.get(rs[0].id);chart.append(svg('text',{x:cx+9,y:cy+15,class:'overlap'},'×'+rs.length));}
-  const occupied=[];
-  const pair=plotRows.filter(r=>front2.has(r.id)).sort((a,b)=>positions.get(a.id)[0]-positions.get(b.id)[0]);
-  const priority=[pair[0],pair.at(-1),...pair].filter(Boolean);
-  const seen=new Set(),maxLabels=W>600?8:W>420?5:3;
-  for(const r of priority){
-    if(occupied.length>=maxLabels||seen.has(positions.get(r.id).join(',')))continue;
-    seen.add(positions.get(r.id).join(','));
-    const [cx,cy]=positions.get(r.id),same=colocated(r),label=labelShort(r.label,W>420?32:23)+(same.length>1?' +'+(same.length-1):'');
-    const labelW=label.length*5.9;
-    for(const [tx,ty,align] of [[cx+11,cy-12,'start'],[cx-11,cy-12,'end'],[cx+11,cy+19,'start'],[cx-11,cy+19,'end']]){
-      const left=align==='start'?tx:tx-labelW,right=left+labelW;
-      if(left<P.l||right>W-P.r||ty<P.t+7||ty>H-P.b||occupied.some(b=>left<b.right&&right>b.left&&Math.abs(ty-b.y)<17)||[...positions.values()].some(([px,py])=>px>left-5&&px<right+5&&Math.abs(py-ty)<8))continue;
-      occupied.push({left,right,y:ty});chart.append(svg('text',{x:tx,y:ty,'text-anchor':align,class:'front-label'},label));break;
+  if (status === 'reference') s.append(svg('circle', { cx: 6, cy: 6, r: 1.5, fill: c }));
+  return s;
+};
+
+const hasExplicitPrimary = D.metrics.some(m => m.primary);
+const primaryIds = () => {
+  const base = hasExplicitPrimary
+    ? D.metrics.filter(m => m.primary).map(m => m.id)
+    : [...new Set([state.x, state.y, ...state.objectives, ...D.metrics.slice(0, 5).map(m => m.id)])].slice(0, 6);
+  return [...new Set([state.x, state.y, ...state.objectives, ...base])].slice(0, 6);
+};
+
+// Canvas text measurement cache
+const measureCtx = (() => {
+  try { const c = document.createElement('canvas'); return c.getContext('2d'); } catch { return null; }
+})();
+const textWidthCache = new Map();
+function measureText(str, font = '500 11px system-ui,sans-serif') {
+  const key = font + '|' + str;
+  if (textWidthCache.has(key)) return textWidthCache.get(key);
+  let w = str.length * 6.2;
+  if (measureCtx) { measureCtx.font = font; w = measureCtx.measureText(str).width; }
+  textWidthCache.set(key, w);
+  return w;
+}
+
+function wrapLabel(r, maxCh = 24) {
+  const raw = (r.short || r.label).trim();
+  const truncWords = (s, lim) => {
+    if (s.length <= lim) return s;
+    const cut = s.slice(0, lim - 1);
+    const sp = cut.lastIndexOf(' ');
+    return (sp > 6 ? cut.slice(0, sp) : cut).trimEnd() + '…';
+  };
+  if (raw.length <= maxCh) return [raw];
+  for (const sep of [' — ', ' · ', ' - ', ': ']) {
+    const idx = raw.indexOf(sep);
+    if (idx > 0 && idx <= maxCh) {
+      const l1 = raw.slice(0, idx).trim();
+      const l2 = truncWords(raw.slice(idx + sep.length).trim(), maxCh);
+      return [l1, l2];
     }
   }
-  if(!plotRows.length)chart.append(svg('text',{x:(P.l+W-P.r)/2,y:H/2,'text-anchor':'middle',class:'axis-title'},'No plottable rows'));
+  const words = raw.split(/\s+/);
+  let l1 = '', l2 = '';
+  for (const w of words) {
+    if (!l1) l1 = w;
+    else if ((l1 + ' ' + w).length <= maxCh) l1 += ' ' + w;
+    else if (!l2) l2 = w;
+    else if ((l2 + ' ' + w).length <= maxCh - 1) l2 += ' ' + w;
+    else { l2 = truncWords(l2 + ' ' + w, maxCh); break; }
+  }
+  l1 = truncWords(l1, maxCh);
+  return l2 ? [l1, l2] : [l1];
 }
-function drawTable(){
-  const keys=[state.x,state.y,...D.metrics.map(m=>m.id).filter(k=>k!==state.x&&k!==state.y)];
-  const columns=[['label','Configuration'],...keys.map(k=>[k,M[k].label]),['status','Status']];
-  const colClass=k=>k==='status'?'status-col':k===state.x||k===state.y?'primary-metric':k==='label'?'name-col':'extra-metric';
-  const head=el('tr');
-  for(const [key,label] of columns){
-    const th=el('th',{scope:'col',class:colClass(key),'aria-sort':state.sort===key?(state.ascending?'ascending':'descending'):'none'});
-    const b=el('button',{type:'button',class:'sort',text:label+(state.sort===key?(state.ascending?' ↑':' ↓'):'')});
-    b.addEventListener('click',()=>{state.ascending=state.sort===key?!state.ascending:!(key in M)||M[key].direction==='min';state.sort=key;draw();$('thead').querySelectorAll('button')[columns.findIndex(c=>c[0]===key)]?.focus();});
-    th.append(b);head.append(th);
-  }
-  $('thead').replaceChildren(head);
-  const value=r=>state.sort in M?num(r,state.sort):r[state.sort];
-  const tableRows=visibleRows.filter(r=>state.tableMode==='all'||(state.tableMode==='pair'?front2:frontN).has(r.id));
-  const sorted=[...tableRows].sort((a,b)=>{
-    const av=value(a),bv=value(b);if(av===null)return bv===null?0:1;if(bv===null)return -1;
-    const diff=typeof av==='number'?av-bv:String(av).localeCompare(bv);return state.ascending?diff:-diff;
-  });
-  $('tbody').replaceChildren();
-  for(const r of sorted){
-    const tr=el('tr',{'data-id':r.id,tabindex:0,class:positions.has(r.id)?'':'excluded','aria-label':'Inspect '+r.label});
-    const dot=el('span',{class:'row-dot'});dot.style.background=groupColor(r.group);dot.title=r.group;
-    const name=el('div',{class:'name-content'},[el('span',{class:'full-name',text:r.label}),el('span',{class:'sub-name',text:r.group+' · '+r.status+(positions.has(r.id)?'':' · not plotted')})]);
-    if(front2.has(r.id))name.append(el('span',{class:'badge',text:'2D',title:'On plotted two-objective frontier'}));
-    if(frontN.has(r.id))name.append(el('span',{class:'badge on',text:'ND',title:'On selected-objective frontier'}));
-    const pin=el('button',{type:'button',class:'row-compare','data-pin':r.id});updatePinButton(pin,r.id);
-    pin.addEventListener('click',e=>{e.stopPropagation();togglePin(r.id);});
-    pin.addEventListener('keydown',e=>e.stopPropagation());
-    tr.append(el('td',{},[el('div',{class:'name-cell'},[dot,name,pin])]));
-    for(const k of keys)tr.append(el('td',{text:fmt(k,num(r,k)),class:colClass(k)+(num(r,k)===null?' na':'')}));
-    tr.append(el('td',{text:r.status+(positions.has(r.id)?'':' · not plotted'),class:'status-col'}));
-    tr.addEventListener('click',()=>selectRow(r.id));
-    tr.addEventListener('pointerenter',()=>showTip(r));tr.addEventListener('pointermove',()=>{if(tip.hidden)showTip(r);});tr.addEventListener('pointerleave',hideTip);
-    tr.addEventListener('focus',()=>showTip(r));tr.addEventListener('blur',hideTip);
-    tr.addEventListener('keydown',e=>{if(e.target===tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectRow(r.id,tr);}});
-    $('tbody').append(tr);
-  }
-  $('table').classList.toggle('all-columns',state.allColumns);
-  for(const [mode,count] of [['all',visibleRows.length],['pair',front2.size],['nd',frontN.size]]){
-    const b=$('table-'+mode);b.setAttribute('aria-pressed',state.tableMode===mode);
-    b.textContent=({all:'All',pair:'2-axis front',nd:'Selected-objective front'})[mode]+' ('+count+')';
-  }
-  if(!tableRows.length&&visibleRows.length){const tr=el('tr');tr.append(el('td',{colspan:columns.length,text:'No configurations in this table view. Choose All to see the filtered cohort.'}));$('tbody').append(tr);}
 
+function safeLink(url) {
+  if (typeof url !== 'string' || !url || /[\u0000-\u0020\\]/.test(url) || url.startsWith('//')) return null;
+  if (/^https:\/\//i.test(url) || !/^([a-z][a-z0-9+.-]*:)/i.test(url)) return url;
+  return null;
 }
-function updatePinButton(button,id,full=false){
-  const pinned=state.pins.includes(id),r=D.rows.find(p=>p.id===id);
-  button.textContent=full?(pinned?'Remove from compare':'Compare'):(pinned?'✓':'+');
-  button.setAttribute('aria-pressed',pinned);button.setAttribute('aria-label',(pinned?'Remove ':'Compare ')+r.label);
-  button.disabled=!pinned&&state.pins.length>=3;button.title=button.disabled?'Comparison is full (three options)':button.getAttribute('aria-label');
+
+function matchesSearch(r, q) {
+  if (!q) return true;
+  const hay = (r.label + ' ' + (r.short || '') + ' ' + r.group + ' ' + r.id + ' ' + (r.tags || []).join(' ')).toLowerCase();
+  return q.split(/\s+/).filter(Boolean).every(tok => hay.includes(tok));
 }
-function togglePin(id){
-  if(state.pins.includes(id))state.pins=state.pins.filter(p=>p!==id);
-  else if(state.pins.length<3)state.pins.push(id);
-  updateComparison();syncUrl();$('compare-live').textContent=state.pins.length+' of 3 configurations in comparison.';
-}
-function updateComparison(){
-  const rows=state.pins.map(id=>D.rows.find(r=>r.id===id));
-  $('compare-ends').hidden=ends.length!==2||ends[0]===ends[1]||rows.length>0;
-  $('compare').hidden=!rows.length;$('compare-count').textContent=rows.length+'/3';
-  for(const b of $('tbody').querySelectorAll('[data-pin]'))updatePinButton(b,b.dataset.pin);
-  if(state.selected)updatePinButton($('ins-compare'),state.selected,true);
-  const table=$('compare-table');table.replaceChildren();if(!rows.length)return;
-  const h=el('tr',{},[el('th',{scope:'col',text:'Metric'})]);
-  for(const r of rows){
-    const remove=el('button',{class:'remove',type:'button',text:'Remove','aria-label':'Remove '+r.label+' from comparison'});
-    remove.addEventListener('click',()=>togglePin(r.id));
-    const c=el('th',{scope:'col'},[r.label,el('span',{class:visibleRows.some(p=>p.id===r.id)?'delta':'out',text:r.status+(visibleRows.some(p=>p.id===r.id)?'':' · filtered out')}),remove]);h.append(c);
+
+// Derived data
+let cohortRows = [], visibleRows = [], plotRows = [], front2 = new Set(), frontN = new Set();
+let front2Ordered = [], front2Index = new Map(), positions = new Map(), curScales = null;
+let ends = [], colDecimals = Object.create(null);
+
+function computeColDecimals(rows) {
+  const out = Object.create(null);
+  for (const m of D.metrics) {
+    if (m.decimals !== undefined) { out[m.id] = m.decimals; continue; }
+    const vs = rows.map(r => num(r, m.id)).filter(v => v !== null);
+    if (!vs.length) { out[m.id] = 0; continue; }
+    const maxAbs = Math.max(...vs.map(Math.abs));
+    const minPos = Math.min(...vs.map(Math.abs).filter(x => x > 0), Infinity);
+    const hasFrac = vs.some(v => Math.abs(v - Math.round(v)) > 1e-6);
+    if (!hasFrac || maxAbs >= 100) out[m.id] = 0;
+    else if (minPos < 0.01) out[m.id] = 3;
+    else if (maxAbs >= 10) out[m.id] = 1;
+    else out[m.id] = 2;
   }
-  const body=el('tbody');
-  for(const m of D.metrics){
-    const vals=rows.filter(r=>r.status==='complete'&&num(r,m.id)!==null).map(r=>score(r,m.id));
-    const best=vals.length?Math.max(...vals):null;
-    const tr=el('tr',{},[el('th',{scope:'row',text:m.label})]);
-    for(const [i,r] of rows.entries()){
-      const v=num(r,m.id),base=num(rows[0],m.id);
-      const td=el('td',{class:r.status==='complete'&&v!==null&&score(r,m.id)===best?'best':''},[fmt(m.id,v)]);
-      if(i&&v!==null&&base!==null){const d=v-base;const exact=Number(d.toPrecision(7));td.append(el('span',{class:'delta',text:(exact>0?'+':'')+(m.format==='percent'?String(exact)+' pp':fmt(m.id,exact,false,false))+' vs first'}));}
-      tr.append(td);
-    }body.append(tr);
+  return out;
+}
+
+const rawDomain = (k, rows) => {
+  const vs = rows.filter(r => valid(r, k)).map(r => num(r, k));
+  return vs.length ? [Math.min(...vs), Math.max(...vs)] : (M[k].scale === 'log' ? [1, 10] : [0, 1]);
+};
+
+function makeScale(k, lowPx, highPx, domainOverride = null) {
+  const m = M[k], log = m.scale === 'log';
+  const tr = log ? Math.log10 : v => v, inv = log ? v => 10 ** v : v => v;
+  let lo, hi;
+  if (domainOverride) {
+    lo = Math.min(domainOverride[0], domainOverride[1]);
+    hi = Math.max(domainOverride[0], domainOverride[1]);
+  } else {
+    const src = state.fitMode === 'frontier' && front2Ordered.length
+      ? front2Ordered
+      : state.fitMode === 'visible' && plotRows.length
+        ? plotRows
+        : cohortRows;
+    const raw = rawDomain(k, src);
+    lo = tr(raw[0]); hi = tr(raw[1]);
+    const padFrac = state.fitMode === 'frontier' ? 0.15 : 0.085;
+    const pad = (hi - lo || (log ? 0.8 : Math.max(1, Math.abs(lo) * 0.2))) * padFrac;
+    lo -= pad; hi += pad;
+    if (!log && raw[0] >= 0) lo = Math.max(0, lo);
   }
-  table.append(el('thead',{},[h]),body);
-}
-let ends=[];
-function updateDecision(){
-  const feasible=visibleRows.filter(r=>eligible(r,[state.x,state.y]));
-  $('decision-count').textContent=feasible.length+' complete · '+front2.size+' on this frontier';
-  const box=$('choices');box.replaceChildren();ends=[];$('compare-ends').hidden=true;
-  if(!feasible.length){$('decision-note').textContent='No complete configuration with both axis measurements matches the current filters. Partial, estimated and reference options do not establish a measured optimum.';return;}
-  for(const [key,other] of [[state.x,state.y],[state.y,state.x]]){
-    const sorted=[...feasible].sort((a,b)=>score(b,key)-score(a,key)||score(b,other)-score(a,other));
-    const r=sorted[0],same=sorted.filter(p=>score(p,key)===score(r,key)&&score(p,other)===score(r,other));
-    ends.push(r.id);
-    const b=el('button',{type:'button',class:'choice','aria-label':'Inspect best '+M[key].label+': '+r.label},[
-      el('span',{class:'eyebrow',text:(M[key].direction==='min'?'Lowest ':'Highest ')+M[key].label}),
-      el('span',{class:'value'},[fmt(key,num(r,key),false,false),el('small',{text:M[key].format==='percent'?'':M[key].unit})]),el('span',{class:'name',text:r.label+(same.length>1?' +'+(same.length-1)+' tied':'')}),
-      el('span',{class:'other',text:M[other].label+': '+fmt(other,num(r,other))})]);
-    b.addEventListener('click',()=>{state.selected=null;selectRow(r.id);inspector.scrollIntoView({block:'nearest'});});box.append(b);
+  const span = hi - lo || 1;
+  const step = span / 6.5, mag = 10 ** Math.floor(Math.log10(step));
+  const nice = ([1, 2, 2.5, 5, 10].find(n => n * mag >= step) || 10) * mag;
+  const ticks = [];
+  if (log) {
+    for (let exp = Math.floor(lo); exp <= Math.ceil(hi); exp++) {
+      for (const mult of [1, 3]) {
+        const v = mult * 10 ** exp;
+        const lv = Math.log10(v);
+        if (lv >= lo - 1e-9 && lv <= hi + 1e-9) ticks.push(v);
+      }
+    }
+    if (ticks.length < 2) {
+      ticks.length = 0;
+      for (let v = Math.ceil(lo / nice) * nice; v <= hi + 1e-9; v += nice) ticks.push(inv(v));
+    }
+    if (ticks.length > 7) {
+      const stride = Math.ceil(ticks.length / 6);
+      const fewer = ticks.filter((_, i) => i % stride === 0);
+      ticks.splice(0, ticks.length, ...fewer);
+    }
+  } else {
+    for (let v = Math.ceil(lo / nice) * nice; v <= hi + 1e-9; v += nice) ticks.push(inv(v));
   }
-  $('compare-ends').hidden=ends[0]===ends[1]||state.pins.length>0;
-  $('decision-note').textContent='Complete options under current filters, using the plotted axes. Set thresholds to see which option wins under your constraints; neither axis is weighted.';
+  const at = v => {
+    const t = (tr(v) - lo) / span;
+    return lowPx + (highPx - lowPx) * (m.direction === 'max' ? t : 1 - t);
+  };
+  const fromPx = px => {
+    const frac = (px - lowPx) / (highPx - lowPx);
+    const t = m.direction === 'max' ? frac : 1 - frac;
+    return lo + t * span;
+  };
+  return { at, fromPx, ticks, lo, hi, contains: v => Number.isFinite(tr(v)) && tr(v) >= lo && tr(v) <= hi };
 }
-function updateActiveFilters(){
-  const box=$('active-filters');box.replaceChildren();
-  for(const [k,v] of Object.entries(state.thresholds)){
-    const b=el('button',{type:'button',text:M[k].label+' '+(M[k].direction==='min'?'≤ ':'≥ ')+fmt(k,v,false,false)+'  ×','aria-label':'Remove '+M[k].label+' constraint'});
-    b.addEventListener('click',()=>{delete state.thresholds[k];updateControls();draw();});box.append(b);
+
+function ratio(k, r) {
+  if (!valid(r, k)) return null;
+  const [lo, hi] = rawDomain(k, cohortRows);
+  const tr = M[k].scale === 'log' ? Math.log10 : v => v;
+  return lo === hi ? 0.5 : (tr(num(r, k)) - tr(lo)) / (tr(hi) - tr(lo));
+}
+function pointColor(r) {
+  if (!state.color) return groupColor(r.group);
+  const t = ratio(state.color, r);
+  if (t === null) return 'var(--ts-faint)';
+  return isDark() ? `hsl(218 75% ${35 + 42 * t}%)` : `hsl(218 72% ${76 - 46 * t}%)`;
+}
+function pointRadius(r, is2D, isND) {
+  if (state.size) {
+    const t = ratio(state.size, r);
+    return t === null ? 5 : Math.sqrt(16 + 96 * t);
   }
-  if(box.childElementCount){const b=el('button',{type:'button',text:'Clear constraints'});b.addEventListener('click',()=>{state.thresholds={};updateControls();draw();});box.append(b);}
+  return is2D ? 6 : isND ? 5 : 4.5;
 }
-function draw(){
-  visibleRows=D.rows.filter(r=>passes(r,state));
-  plotRows=visibleRows.filter(r=>valid(r,state.x)&&valid(r,state.y));
-  front2=frontier(visibleRows,[state.x,state.y]);
-  frontN=frontier(visibleRows,[...state.objectives]);
-  const excluded=D.rows.length-visibleRows.length,notPlotted=visibleRows.length-plotRows.length;
-  $('filters-summary').querySelector('b').textContent=excluded||Object.keys(state.thresholds).length?'· '+excluded+' hidden, '+Object.keys(state.thresholds).length+' thresholds':'· all rows';
-  $('counts').replaceChildren(...[
-    [visibleRows.length+'/'+D.rows.length,'visible'],[plotRows.length,'plotted'],[front2.size,'2D frontier'],
-    [frontN.size,'ND frontier ('+state.objectives.size+' objectives)'],[notPlotted,'not plotted']
-  ].map(([n,l])=>el('span',{},[el('b',{text:n}), ' '+l])));
-  const legend=$('legend');legend.replaceChildren();
-  const leg=(label,type,color)=>{const mark=el('span',{class:type});if(color)mark.style.background=color;legend.append(el('span',{class:'li'},[mark,label]));};
-  leg('2D frontier','line');leg('ND · selected-objective frontier','ringmark');leg('Incomplete / estimated / reference','squaremark');if(state.x in state.thresholds||state.y in state.thresholds)leg('Active constraint','constraint');
-  if(state.color)leg(M[state.color].label+' (low → high)','ramp');
-  else for(const g of groups)if(state.groups.has(g))leg(g,'dot',groupColor(g));
-  if(state.size)legend.append(el('span',{class:'li',text:'Size: '+M[state.size].label+' (low → high)'}));
-  $('empty').hidden=visibleRows.length>0;
-  $('table-wrap').hidden=!visibleRows.length;
-  $('plot-description').textContent=M[state.x].label+' vs '+M[state.y].label;
-  $('complete-only').setAttribute('aria-pressed',state.statuses.size===1&&state.statuses.has('complete'));$('complete-only').hidden=!statuses.includes('complete')||statuses.length===1;
-  $('objectives-note').textContent=state.objectives.size?'Selected-objective front: '+[...state.objectives].map(k=>M[k].label).join(' · ')+'. Frontiers consider only complete rows with required measurements.':'Select objectives in Filters to calculate the multi-objective front.';updateActiveFilters();updateDecision();drawChart();drawTable();updateInspector();updateComparison();syncUrl();
+const colocated = r => plotRows.filter(p => num(p, state.x) === num(r, state.x) && num(p, state.y) === num(r, state.y));
+
+// Dirty scheduler
+const dirty = { derive: true, plot: true, rail: true, table: true, inspector: true, compare: true, controls: true };
+let rafId = 0;
+function schedule(parts) {
+  for (const k of parts) dirty[k] = true;
+  if (!rafId) rafId = requestAnimationFrame(flush);
 }
-$('ts-title').textContent=D.title;document.title=D.title;$('ts-desc').textContent=D.description;$('ts-src').textContent=D.source;
-for(const [id,blank,field] of [['sel-x','','x'],['sel-y','','y'],['sel-color','Color: group','color'],['sel-size','Size: fixed','size']]) populateSelect(id,blank,field);
-$('btn-swap').addEventListener('click',()=>{[state.x,state.y]=[state.y,state.x];updateControls();draw();});
-$('btn-reset').addEventListener('click',reset);$('empty-reset').addEventListener('click',reset);$('ins-close').addEventListener('click',()=>dismiss(true));
-$('complete-only').addEventListener('click',()=>{
-  state.statuses=state.statuses.size===1&&state.statuses.has('complete')?new Set(statuses):new Set(['complete']);
-  updateControls();draw();
+function flush() {
+  rafId = 0;
+  if (dirty.derive) { derive(); dirty.derive = false; }
+  if (dirty.controls) { syncControlsUI(); dirty.controls = false; }
+  if (dirty.plot) { paintPlot(); dirty.plot = false; }
+  if (dirty.rail) { paintRail(); dirty.rail = false; }
+  if (dirty.inspector) { paintInspector(); dirty.inspector = false; }
+  if (dirty.compare) { paintCompare(); dirty.compare = false; }
+  if (dirty.table) { paintTable(); dirty.table = false; }
+  syncUrl();
+}
+
+function derive() {
+  cohortRows = state.cohort ? D.rows.filter(r => !r.cohort || r.cohort === state.cohort) : D.rows;
+  visibleRows = cohortRows.filter(r => passes(r, state));
+  plotRows = visibleRows.filter(r => valid(r, state.x) && valid(r, state.y));
+  front2 = frontier(visibleRows, [state.x, state.y]);
+  frontN = frontier(visibleRows, [...state.objectives]);
+  colDecimals = computeColDecimals(cohortRows);
+
+  // Order 2D frontier from left to right in screen space (worse X to better X, which is better Y to worse Y)
+  const dirX = M[state.x].direction === 'max' ? 1 : -1;
+  const dirY = M[state.y].direction === 'max' ? 1 : -1;
+  front2Ordered = plotRows
+    .filter(r => front2.has(r.id))
+    .sort((a, b) => (num(a, state.x) - num(b, state.x)) * dirX || (num(b, state.y) - num(a, state.y)) * dirY);
+  front2Index = new Map(front2Ordered.map((r, i) => [r.id, i + 1]));
+
+  const feasible = visibleRows.filter(r => eligible(r, [state.x, state.y]));
+  if (feasible.length) {
+    const bestX = [...feasible].sort((a, b) => score(b, state.x) - score(a, state.x) || score(b, state.y) - score(a, state.y))[0];
+    const bestY = [...feasible].sort((a, b) => score(b, state.y) - score(a, state.y) || score(b, state.x) - score(a, state.x))[0];
+    ends = bestX.id === bestY.id ? [bestX.id] : [bestY.id, bestX.id];
+  } else {
+    ends = [];
+  }
+}
+
+// Header & Static Init
+function populateAxisSelect(sel, blank, field) {
+  sel.replaceChildren();
+  const isAxis = field === 'x' || field === 'y';
+  const optText = m => isAxis ? (m.short || m.label) : ((m.short || m.label) + ' (' + direction(m.id) + ')');
+  if (blank) sel.append(el('option', { value: '', text: blank }));
+  if (hasExplicitPrimary) {
+    const g1 = el('optgroup', { label: 'Primary metrics' });
+    const g2 = el('optgroup', { label: 'Breakdown metrics' });
+    for (const m of D.metrics) {
+      (m.primary ? g1 : g2).append(el('option', { value: m.id, text: optText(m) }));
+    }
+    if (g1.childElementCount) sel.append(g1);
+    if (g2.childElementCount) sel.append(g2);
+  } else {
+    for (const m of D.metrics) {
+      sel.append(el('option', { value: m.id, text: optText(m) }));
+    }
+  }
+  sel.value = state[field];
+}
+function sizeAxisSelect(sel, metricId) {
+  const txt = M[metricId].short || M[metricId].label;
+  const w = Math.ceil(measureText(txt, '600 12.5px system-ui,sans-serif') + 30);
+  sel.style.width = Math.max(68, Math.min(240, w)) + 'px';
+}
+
+function initHeaderAndStatic() {
+  $('ts-title').textContent = D.title;
+  document.title = D.title;
+  $('ts-desc').textContent = D.description;
+  $('ts-src-inline').textContent = D.source;
+  $('ts-src-inline').title = D.source;
+  const needMethod = Boolean(D.method) || D.description.length > 150;
+  if (needMethod) {
+    $('btn-method').hidden = false;
+    $('method-body').textContent = D.method || D.description;
+    $('method-src').textContent = 'Source: ' + D.source;
+  }
+
+  // Cohorts
+  if (D.cohorts?.length) {
+    const seg = $('cohort-seg');
+    seg.hidden = false;
+    for (const c of D.cohorts) {
+      const b = el('button', { type: 'button', 'data-cohort': c.id, 'aria-pressed': state.cohort === c.id, text: c.label });
+      b.addEventListener('click', () => {
+        state.cohort = c.id;
+        if (c.x && c.x in M) state.x = c.x;
+        if (c.y && c.y in M) state.y = c.y;
+        if (c.objectives?.length) state.objectives = new Set(c.objectives.filter(k => k in M));
+        state.zoom = null;
+        schedule(['derive', 'controls', 'plot', 'rail', 'inspector', 'compare', 'table']);
+      });
+      seg.append(b);
+    }
+  }
+
+  // Presets
+  if (D.presets?.length) {
+    const sel = $('sel-preset');
+    sel.hidden = false;
+    sel.append(el('option', { value: '', text: 'Views' }));
+    for (const p of D.presets) sel.append(el('option', { value: p.id, text: p.label }));
+    sel.addEventListener('change', () => {
+      const p = D.presets.find(v => v.id === sel.value);
+      if (!p) return;
+      if (p.cohort) state.cohort = p.cohort;
+      if (p.x && p.x in M) state.x = p.x;
+      if (p.y && p.y in M) state.y = p.y;
+      if (p.objectives) state.objectives = new Set(p.objectives.filter(k => k in M));
+      state.thresholds = p.thresholds ? { ...p.thresholds } : {};
+      if (p.groups) state.groups = new Set(p.groups.filter(g => groups.includes(g)));
+      if (p.statuses) state.statuses = new Set(p.statuses.filter(s => statuses.includes(s)));
+      state.color = p.color || '';
+      state.size = p.size || '';
+      state.zoom = null;
+      sel.value = '';
+      schedule(['derive', 'controls', 'plot', 'rail', 'inspector', 'compare', 'table']);
+    });
+  }
+
+  populateAxisSelect($('sel-x'), '', 'x');
+  populateAxisSelect($('sel-y'), '', 'y');
+  populateAxisSelect($('sel-color'), 'Color: group', 'color');
+  populateAxisSelect($('sel-size'), 'Size: fixed', 'size');
+
+  for (const [id, field] of [['sel-x', 'x'], ['sel-y', 'y'], ['sel-color', 'color'], ['sel-size', 'size']]) {
+    $(id).addEventListener('change', e => {
+      const old = state[field];
+      state[field] = e.target.value;
+      if (field === 'x' && state.x === state.y) state.y = old;
+      if (field === 'y' && state.x === state.y) state.x = old;
+      if (field === 'y') { state.sort = state.y; state.ascending = M[state.y].direction === 'min'; }
+      if (field === 'x' || field === 'y') state.zoom = null;
+      schedule(['derive', 'controls', 'plot', 'rail', 'inspector', 'table']);
+    });
+  }
+
+  $('btn-swap').addEventListener('click', () => {
+    [state.x, state.y] = [state.y, state.x];
+    state.zoom = null;
+    schedule(['derive', 'controls', 'plot', 'rail', 'inspector', 'table']);
+  });
+
+  $('btn-method').addEventListener('click', () => {
+    const open = $('method-box').hidden;
+    $('method-box').hidden = !open;
+    $('ts-desc').classList.toggle('expanded', open);
+    $('btn-method').setAttribute('aria-expanded', open);
+    $('btn-method').textContent = open ? 'Hide method ▴' : 'Method & source ▾';
+  });
+
+  // Fit buttons
+  for (const b of $('fit-seg').querySelectorAll('button')) {
+    b.addEventListener('click', () => {
+      state.fitMode = b.dataset.fit;
+      state.zoom = null;
+      schedule(['controls', 'plot']);
+    });
+  }
+
+  $('complete-only').addEventListener('click', () => {
+    state.statuses = state.statuses.size === 1 && state.statuses.has('complete') ? new Set(statuses) : new Set(['complete']);
+    schedule(['derive', 'controls', 'plot', 'rail', 'inspector', 'compare', 'table']);
+  });
+
+  // Search
+  const sInput = $('search-input'), sClear = $('search-clear');
+  sInput.value = state.search;
+  sClear.hidden = !state.search;
+  sInput.addEventListener('input', () => {
+    state.search = sInput.value.trim();
+    sClear.hidden = !state.search;
+    schedule(['plot', 'table']);
+  });
+  sInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && state.search) {
+      const first = visibleRows.find(r => matchesSearch(r, state.search.toLowerCase()));
+      if (first) selectRow(first.id);
+    } else if (e.key === 'Escape') {
+      if (state.search) { state.search = ''; sInput.value = ''; sClear.hidden = true; schedule(['plot', 'table']); }
+      sInput.blur();
+    }
+  });
+  sClear.addEventListener('click', () => {
+    state.search = ''; sInput.value = ''; sClear.hidden = true; sInput.focus();
+    schedule(['plot', 'table']);
+  });
+
+  // Popovers
+  const togglePop = (popId, btnId) => {
+    const pop = $(popId), btn = $(btnId);
+    const otherPop = popId === 'pop-filters' ? $('pop-groups') : $('pop-filters');
+    const otherBtn = popId === 'pop-filters' ? $('btn-groups-pop') : $('btn-filters');
+    otherPop.hidden = true; otherBtn.setAttribute('aria-expanded', 'false');
+    const open = pop.hidden;
+    pop.hidden = !open;
+    btn.setAttribute('aria-expanded', open);
+    if (open && popId === 'pop-filters') buildFilterControls();
+  };
+  $('btn-filters').addEventListener('click', e => { e.stopPropagation(); togglePop('pop-filters', 'btn-filters'); });
+  $('btn-groups-pop').addEventListener('click', e => { e.stopPropagation(); togglePop('pop-groups', 'btn-groups-pop'); });
+
+  const showAllGroups = () => {
+    state.groups = new Set(groups);
+    schedule(['derive', 'controls', 'plot', 'rail', 'inspector', 'compare', 'table']);
+  };
+  $('rail-groups-all').addEventListener('click', showAllGroups);
+  $('pop-groups-all').addEventListener('click', showAllGroups);
+
+  const resetAll = () => {
+    state.groups = new Set(groups);
+    state.statuses = new Set(statuses);
+    state.thresholds = {};
+    state.tableMode = 'all';
+    state.search = '';
+    state.zoom = null;
+    $('search-input').value = '';
+    $('search-clear').hidden = true;
+    schedule(['derive', 'controls', 'plot', 'rail', 'inspector', 'compare', 'table']);
+    if (!$('pop-filters').hidden) buildFilterControls();
+  };
+  $('btn-reset').addEventListener('click', resetAll);
+  $('empty-reset').addEventListener('click', resetAll);
+
+  $('btn-zoom-reset').addEventListener('click', () => { state.zoom = null; schedule(['controls', 'plot']); });
+
+  // Table views & all-cols
+  for (const mode of ['all', 'pair', 'nd']) {
+    $('table-' + mode).addEventListener('click', () => {
+      state.tableMode = mode;
+      schedule(['controls', 'table']);
+    });
+  }
+  $('btn-all-cols').addEventListener('click', () => {
+    state.allColumns = !state.allColumns;
+    schedule(['controls', 'table', 'compare']);
+  });
+
+  // Inspector & compare actions
+  $('ins-back').addEventListener('click', () => dismiss(false));
+  $('ins-close').addEventListener('click', () => dismiss(true));
+  $('ins-compare').addEventListener('click', () => { if (state.selected) togglePin(state.selected); });
+  $('ins-all-btn').addEventListener('click', () => { state.showAllInsMetrics = !state.showAllInsMetrics; schedule(['inspector']); });
+  $('ins-note-more').addEventListener('click', () => { state.noteExpanded = !state.noteExpanded; schedule(['inspector']); });
+  $('compare-ends').addEventListener('click', () => {
+    if (ends.length) {
+      state.pins = [...new Set(ends)].slice(0, 3);
+      schedule(['plot', 'inspector', 'compare', 'table']);
+      $('compare').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+  $('compare-clear').addEventListener('click', () => {
+    state.pins = [];
+    schedule(['plot', 'rail', 'inspector', 'compare', 'table']);
+    $('compare-live').textContent = 'Comparison cleared.';
+  });
+
+  // Global dismiss & keyboard shortcuts
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('#pop-filters') && !e.target.closest('#btn-filters')) {
+      $('pop-filters').hidden = true; $('btn-filters').setAttribute('aria-expanded', 'false');
+    }
+    if (!e.target.closest('#pop-groups') && !e.target.closest('#btn-groups-pop')) {
+      $('pop-groups').hidden = true; $('btn-groups-pop').setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('keydown', e => {
+    const inField = e.target.matches('input,select,textarea');
+    if (e.key === '/' && !inField) { e.preventDefault(); $('search-input').focus(); }
+    else if (e.key === 'Escape') {
+      if (!$('pop-filters').hidden || !$('pop-groups').hidden) {
+        $('pop-filters').hidden = true; $('pop-groups').hidden = true;
+        $('btn-filters').setAttribute('aria-expanded', 'false'); $('btn-groups-pop').setAttribute('aria-expanded', 'false');
+      } else if (state.selected) {
+        dismiss(true);
+      }
+    } else if (e.key === 'c' && !inField && !e.metaKey && !e.ctrlKey && (state.selected || state.hovered)) {
+      togglePin(state.selected || state.hovered);
+    }
+  });
+}
+
+function buildFilterControls() {
+  // Statuses
+  const sBox = $('row-status'); sBox.replaceChildren();
+  $('sec-status').hidden = statuses.length <= 1;
+  for (const st of statuses) {
+    const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': state.statuses.has(st), text: st });
+    b.addEventListener('click', () => {
+      state.statuses.has(st) ? state.statuses.delete(st) : state.statuses.add(st);
+      b.setAttribute('aria-pressed', state.statuses.has(st));
+      schedule(['derive', 'controls', 'plot', 'rail', 'inspector', 'compare', 'table']);
+    });
+    sBox.append(b);
+  }
+
+  // Thresholds (primary + active first)
+  const pIds = new Set([...primaryIds(), ...Object.keys(state.thresholds)]);
+  const thrMetrics = state.showAllThr ? D.metrics : D.metrics.filter(m => pIds.has(m.id));
+  const tBox = $('row-thresholds'); tBox.replaceChildren();
+  for (const m of thrMetrics) {
+    const vals = [...new Set(cohortRows.map(r => num(r, m.id)).filter(v => v !== null))].sort((a, b) => m.direction === 'max' ? a - b : b - a);
+    const worst = vals[0] ?? 0, mn = Math.min(...vals, worst), mx = Math.max(...vals, worst);
+    const input = el('input', { type: 'number', step: 'any', 'aria-label': m.label + ' threshold', placeholder: 'Any', value: state.thresholds[m.id] ?? '' });
+    const range = el('input', { type: 'range', min: mn, max: mx, step: 'any', dir: m.direction === 'min' ? 'rtl' : 'ltr', value: state.thresholds[m.id] ?? worst, 'aria-label': m.label + ' slider' });
+    range.disabled = vals.length < 2;
+    const clr = el('button', { type: 'button', class: 'tclr', text: '×', 'aria-label': 'Clear ' + m.label });
+    const row = el('div', { class: 'thr' + (m.id in state.thresholds ? ' on' : '') }, [
+      el('span', { class: 'tname', text: m.short || m.label, title: m.label + ' (' + m.unit + ')' }),
+      range, el('span', { class: 'tdir', text: m.direction === 'max' ? '≥' : '≤' }), input, clr
+    ]);
+    const syncRow = () => {
+      range.value = state.thresholds[m.id] ?? worst;
+      clr.disabled = !(m.id in state.thresholds);
+      row.classList.toggle('on', !clr.disabled);
+    };
+    const apply = (v, fullTable) => {
+      if (v === undefined) delete state.thresholds[m.id]; else state.thresholds[m.id] = v;
+      input.value = v ?? '';
+      syncRow();
+      schedule(fullTable ? ['derive', 'controls', 'plot', 'rail', 'inspector', 'compare', 'table'] : ['derive', 'controls', 'plot', 'rail']);
+    };
+    input.addEventListener('input', () => {
+      if (input.value === '') apply(undefined, true);
+      else if (Number.isFinite(input.valueAsNumber)) apply(input.valueAsNumber, true);
+    });
+    range.addEventListener('input', () => {
+      const v = Number(range.value);
+      const closest = vals.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a, worst);
+      apply(closest, false);
+    });
+    range.addEventListener('change', () => schedule(['inspector', 'compare', 'table']));
+    clr.addEventListener('click', () => apply(undefined, true));
+    syncRow();
+    tBox.append(row);
+  }
+  const hiddenThr = D.metrics.length - pIds.size;
+  $('btn-more-thr').hidden = hiddenThr <= 0;
+  $('btn-more-thr').textContent = state.showAllThr ? 'Show fewer metrics' : `+ ${hiddenThr} more metrics`;
+  $('btn-more-thr').onclick = () => { state.showAllThr = !state.showAllThr; buildFilterControls(); };
+
+  // Objectives
+  const objMetrics = state.showAllObj ? D.metrics : D.metrics.filter(m => pIds.has(m.id) || state.objectives.has(m.id));
+  const oBox = $('row-objectives'); oBox.replaceChildren();
+  for (const m of objMetrics) {
+    const cb = el('input', { type: 'checkbox', value: m.id });
+    cb.checked = state.objectives.has(m.id);
+    cb.addEventListener('change', () => {
+      cb.checked ? state.objectives.add(m.id) : state.objectives.delete(m.id);
+      schedule(['derive', 'controls', 'plot', 'rail', 'inspector', 'table']);
+    });
+    oBox.append(el('label', {}, [cb, m.short || m.label]));
+  }
+  const hiddenObj = D.metrics.length - objMetrics.length;
+  $('btn-more-obj').hidden = !state.showAllObj && hiddenObj <= 0;
+  $('btn-more-obj').textContent = state.showAllObj ? 'Show fewer objectives' : `+ ${hiddenObj} more objectives`;
+  $('btn-more-obj').onclick = () => { state.showAllObj = !state.showAllObj; buildFilterControls(); };
+}
+
+function syncControlsUI() {
+  $('sel-x').value = state.x;
+  $('sel-y').value = state.y;
+  sizeAxisSelect($('sel-x'), state.x);
+  sizeAxisSelect($('sel-y'), state.y);
+  $('sel-color').value = state.color;
+  $('sel-size').value = state.size;
+  $('x-dir').textContent = '→';
+  $('y-dir').textContent = '↑';
+  const renderAxisMeta = (elNode, k) => {
+    const m = M[k];
+    elNode.replaceChildren();
+    if (m.unit && m.unit !== '%') elNode.append(document.createTextNode(m.unit));
+    if (m.scale === 'log') elNode.append(el('span', { class: 'scale-pill', text: 'log' }));
+    if (m.direction === 'min') elNode.append(document.createTextNode('lower better'));
+  };
+  renderAxisMeta($('x-meta'), state.x);
+  renderAxisMeta($('y-meta'), state.y);
+
+  for (const b of $('cohort-seg').querySelectorAll('button')) {
+    b.setAttribute('aria-pressed', b.dataset.cohort === state.cohort);
+  }
+  for (const b of $('fit-seg').querySelectorAll('button')) {
+    b.setAttribute('aria-pressed', b.dataset.fit === state.fitMode);
+  }
+  $('btn-zoom-reset').hidden = !state.zoom;
+
+  const onlyComp = state.statuses.size === 1 && state.statuses.has('complete');
+  $('complete-only').setAttribute('aria-pressed', onlyComp);
+  $('complete-only').hidden = !statuses.includes('complete') || statuses.length <= 1;
+
+  // Filters badge
+  const fCount = Object.keys(state.thresholds).length + (statuses.length - state.statuses.size) + (state.color ? 1 : 0) + (state.size ? 1 : 0);
+  $('filters-badge').hidden = fCount === 0;
+  $('filters-badge').textContent = String(fCount);
+
+  // Groups button visibility for medium/narrow
+  const cohortGroups = groups.filter(g => cohortRows.some(r => r.group === g));
+  const activeG = cohortGroups.filter(g => state.groups.has(g)).length;
+  $('groups-badge').textContent = `${activeG}/${cohortGroups.length}`;
+  $('btn-groups-pop').classList.toggle('show-pop', cohortGroups.length > 6);
+  $('inline-groups').classList.toggle('show-inline', cohortGroups.length <= 6 && cohortGroups.length > 1);
+  $('rail-groups-card').hidden = cohortGroups.length <= 1;
+
+  // Active constraint chips
+  const af = $('active-filters'); af.replaceChildren();
+  for (const [k, v] of Object.entries(state.thresholds)) {
+    const b = el('button', {
+      type: 'button', class: 'af-chip',
+      text: `${M[k].short || M[k].label} ${M[k].direction === 'min' ? '≤' : '≥'} ${fmtShort(k, v)}  ×`,
+      'aria-label': 'Remove ' + M[k].label + ' constraint'
+    });
+    b.addEventListener('click', () => {
+      delete state.thresholds[k];
+      schedule(['derive', 'controls', 'plot', 'rail', 'inspector', 'compare', 'table']);
+      if (!$('pop-filters').hidden) buildFilterControls();
+    });
+    af.append(b);
+  }
+  if (af.childElementCount) {
+    const clr = el('button', { type: 'button', class: 'af-clear', text: 'Clear constraints' });
+    clr.addEventListener('click', () => {
+      state.thresholds = {};
+      schedule(['derive', 'controls', 'plot', 'rail', 'inspector', 'compare', 'table']);
+      if (!$('pop-filters').hidden) buildFilterControls();
+    });
+    af.append(clr);
+  }
+
+  // Table view toggles & all metrics button
+  for (const [mode, count] of [['all', visibleRows.length], ['pair', front2.size], ['nd', frontN.size]]) {
+    const b = $('table-' + mode);
+    b.setAttribute('aria-pressed', state.tableMode === mode);
+    const lbl = mode === 'all' ? 'All' : mode === 'pair' ? '2D front' : `${state.objectives.size}-metric front`;
+    b.textContent = `${lbl} (${count})`;
+  }
+  const extraCount = D.metrics.length - primaryIds().length;
+  $('btn-all-cols').hidden = extraCount <= 0 && $('ts').clientWidth >= 560;
+  $('btn-all-cols').setAttribute('aria-pressed', state.allColumns);
+  $('btn-all-cols').textContent = state.allColumns ? 'Key metrics' : `All metrics (${D.metrics.length})`;
+}
+
+// Plot rendering (SVG)
+const chart = $('chart'), tip = $('tooltip');
+let plotMeta = { W: 600, H: 460, P: { l: 46, r: 18, t: 16, b: 30 } };
+let xhairG = null, brushRect = null, brushStart = null;
+
+function paintPlot() {
+  hideTip();
+  const wrap = $('chart-wrap');
+  const W = Math.max(260, wrap.clientWidth);
+  const tsW = $('ts').clientWidth;
+  const H = tsW >= 1040 ? Math.round(Math.max(545, Math.min(640, W * 0.68))) : tsW >= 560 ? 400 : 310;
+  wrap.style.height = H + 'px';
+  const P = { l: 48, r: 26, t: 14, b: 28 };
+  plotMeta = { W, H, P };
+
+  chart.replaceChildren();
+  chart.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  const x = makeScale(state.x, P.l, W - P.r, state.zoom ? state.zoom.x : null);
+  const y = makeScale(state.y, H - P.b, P.t, state.zoom ? state.zoom.y : null);
+  curScales = { x, y };
+
+  const clipId = 'plot-clip';
+  const defs = svg('defs');
+  const clip = svg('clipPath', { id: clipId });
+  clip.append(svg('rect', { x: P.l - 12, y: P.t - 12, width: W - P.l - P.r + 24, height: H - P.t - P.b + 24 }));
+  defs.append(clip);
+  chart.append(defs);
+
+  // Grid & ticks
+  const gridG = svg('g');
+  for (const v of x.ticks) {
+    const px = x.at(v);
+    if (px < P.l - 1 || px > W - P.r + 1) continue;
+    gridG.append(
+      svg('line', { x1: px, y1: P.t, x2: px, y2: H - P.b, class: 'tick-line' }),
+      svg('text', { x: px, y: H - P.b + 15, 'text-anchor': 'middle', class: 'axis-t' }, fmtShort(state.x, v, true))
+    );
+  }
+  for (const v of y.ticks) {
+    const py = y.at(v);
+    if (py < P.t - 1 || py > H - P.b + 1) continue;
+    gridG.append(
+      svg('line', { x1: P.l, y1: py, x2: W - P.r, y2: py, class: 'tick-line' }),
+      svg('text', { x: P.l - 8, y: py + 3.5, 'text-anchor': 'end', class: 'axis-t' }, fmtShort(state.y, v, true))
+    );
+  }
+  gridG.append(svg('path', { d: `M${P.l} ${P.t}V${H - P.b}H${W - P.r}`, class: 'axis-frame' }));
+  chart.append(gridG);
+
+  const dataLayer = svg('g', { 'clip-path': `url(#${clipId})` });
+  chart.append(dataLayer);
+
+  // Positions
+  positions = new Map();
+  for (const r of plotRows) {
+    positions.set(r.id, [x.at(num(r, state.x)), y.at(num(r, state.y))]);
+  }
+
+  // Staircase frontier + dominated region shading + segment list for label avoidance
+  const stairSegs = [];
+  if (front2Ordered.length) {
+    const pts = front2Ordered.map(r => positions.get(r.id));
+    let d = `M${P.l} ${pts[0][1]}`;
+    stairSegs.push([P.l, pts[0][1], pts[0][0], pts[0][1]]);
+    for (let i = 0; i < pts.length; i++) {
+      d += `H${pts[i][0]}`;
+      if (i + 1 < pts.length) {
+        d += `V${pts[i + 1][1]}`;
+        stairSegs.push([pts[i][0], pts[i][1], pts[i][0], pts[i + 1][1]]);
+        stairSegs.push([pts[i][0], pts[i + 1][1], pts[i + 1][0], pts[i + 1][1]]);
+      }
+    }
+    d += `V${H - P.b}`;
+    stairSegs.push([pts.at(-1)[0], pts.at(-1)[1], pts.at(-1)[0], H - P.b]);
+    const areaD = d + `H${P.l}Z`;
+    dataLayer.append(
+      svg('path', { d: areaD, class: 'dom-area' }),
+      svg('path', { d, class: 'frontier-step' })
+    );
+  }
+
+  // Constraint lines
+  for (const [k, scale, horiz] of [[state.x, x, false], [state.y, y, true]]) {
+    const v = state.thresholds[k];
+    if (v === undefined || !scale.contains(v)) continue;
+    const pos = scale.at(v);
+    const lbl = (M[k].direction === 'min' ? '≤ ' : '≥ ') + fmtShort(k, v);
+    dataLayer.append(
+      svg('line', horiz ? { x1: P.l, y1: pos, x2: W - P.r, y2: pos, class: 'constraint-line' } : { x1: pos, y1: P.t, x2: pos, y2: H - P.b, class: 'constraint-line' }),
+      svg('text', horiz ? { x: W - P.r - 4, y: pos - 5, 'text-anchor': 'end', class: 'constraint-lbl' } : { x: pos + 5, y: P.t + 11, class: 'constraint-lbl' }, lbl)
+    );
+  }
+
+  // Crosshair overlay (behind points for beats-rect, above for hairlines)
+  const beatsLayer = svg('g');
+  dataLayer.append(beatsLayer);
+
+  // Points sorted by z-order: dominated -> non-complete -> ND-only -> 2D front -> selected
+  const zRank = r => {
+    if (r.id === state.selected) return 5;
+    if (front2.has(r.id)) return 4;
+    if (frontN.has(r.id)) return 3;
+    if (r.status !== 'complete') return 2;
+    return 1;
+  };
+  const qLow = state.search.toLowerCase();
+  const pointsG = svg('g', { id: 'points-layer' });
+  const sortedPts = [...plotRows].sort((a, b) => zRank(a) - zRank(b));
+  const dark = isDark();
+
+  const radScale = W < 420 ? 0.74 : 1;
+  for (const r of sortedPts) {
+    const [cx, cy] = positions.get(r.id);
+    const is2D = front2.has(r.id), isND = frontN.has(r.id), isComp = r.status === 'complete';
+    const rad = pointRadius(r, is2D, isND) * radScale;
+    const col = pointColor(r);
+    const shape = groupShape(r.group);
+    const dim = qLow && !matchesSearch(r, qLow);
+    const pinIdx = state.pins.indexOf(r.id);
+
+    const cls = ['pt'];
+    if (!is2D && !isND && isComp) cls.push('is-dominated');
+    if (r.status === 'reference') cls.push('is-ref');
+    if (dim) cls.push('is-dim');
+    if (r.id === state.selected) cls.push('is-sel');
+    if (r.id === state.hovered) cls.push('is-hover');
+    if (state.hoverGroup && r.group === state.hoverGroup) cls.push('is-ghover');
+
+    const g = svg('g', {
+      class: cls.join(' '), 'data-id': r.id, 'data-group': r.group,
+      transform: `translate(${cx.toFixed(2)},${cy.toFixed(2)})`
+    });
+    if (is2D) g.append(svg('circle', { r: rad + 2.2, class: 'halo' }));
+    if (isND && !is2D) g.append(svg('circle', { r: rad + 3.6, class: 'nd-ring' }));
+    if (isND && is2D) g.append(svg('circle', { r: rad + 4.4, class: 'nd-ring' }));
+    g.append(svg('circle', { r: rad + 3.5, class: 'sel-ring' }));
+
+    const strokeCol = dark ? 'none' : `color-mix(in oklab, ${col} 72%, #000)`;
+    if (shape === 'diamond') {
+      const d = rad * 1.2;
+      g.append(svg('polygon', {
+        points: `0,${-d} ${d},0 0,${d} ${-d},0`, class: 'mark',
+        fill: isComp ? col : 'none', stroke: isComp ? strokeCol : col, 'stroke-width': isComp ? (dark ? 0 : 1) : 1.6
+      }));
+    } else {
+      g.append(svg('circle', {
+        r: rad, class: 'mark',
+        fill: isComp ? col : 'none', stroke: isComp ? strokeCol : col, 'stroke-width': isComp ? (dark ? 0 : 1) : 1.6
+      }));
+    }
+    if (r.status === 'reference') g.append(svg('circle', { r: 1.7, fill: col }));
+    if (r.status === 'failed') {
+      const k = rad * 0.55;
+      g.append(svg('path', { d: `M${-k},${-k}L${k},${k}M${k},${-k}L${-k},${k}`, stroke: col, 'stroke-width': 1.4 }));
+    }
+    if (pinIdx >= 0) {
+      g.append(
+        svg('circle', { cx: rad + 4, cy: -rad - 4, r: 7, class: 'pin-bg' }),
+        svg('text', { x: rad + 4, y: -rad - 4, class: 'pin-txt' }, ['A', 'B', 'C'][pinIdx])
+      );
+    }
+    pointsG.append(g);
+  }
+  dataLayer.append(pointsG);
+
+  // Coincident count badges
+  const byCoord = new Map();
+  for (const r of plotRows) {
+    const key = num(r, state.x) + '|' + num(r, state.y);
+    if (!byCoord.has(key)) byCoord.set(key, []);
+    byCoord.get(key).push(r);
+  }
+  for (const rs of byCoord.values()) {
+    if (rs.length > 1) {
+      const [cx, cy] = positions.get(rs[0].id);
+      dataLayer.append(svg('text', { x: cx + 9, y: cy + 13, class: 'overlap-lbl' }, '×' + rs.length));
+    }
+  }
+
+  // Smart non-overlapping labels with strict point avoidance, uniform frontier parity, and excluded outlier callouts
+  const labelG = svg('g');
+  const ptDiscs = [...positions.values()];
+  const offsets = [
+    [16, -18, 'start'], [-16, -18, 'end'], [16, 20, 'start'], [-16, 20, 'end'],
+    [-22, -30, 'end'], [22, -30, 'start'], [-22, 30, 'end'], [22, 30, 'start'],
+    [0, -26, 'middle'], [0, 30, 'middle'], [-30, 0, 'end'], [30, 0, 'start'],
+    [-46, -24, 'end'], [-46, 24, 'end'], [46, -24, 'start'], [46, 24, 'start']
+  ];
+
+  const segHitsBox = (b, pad = 3) => stairSegs.some(([x1, y1, x2, y2]) => {
+    const sx0 = Math.min(x1, x2), sx1 = Math.max(x1, x2), sy0 = Math.min(y1, y2), sy1 = Math.max(y1, y2);
+    return sx1 >= b.left - pad && sx0 <= b.right + pad && sy1 >= b.top - pad && sy0 <= b.bottom + pad;
+  });
+
+  const tryPlaceBox = (cx, cy, lines, occupied, padPts = 11, avoidStair = true) => {
+    const padX = 6, padY = 3.5;
+    const lw = Math.max(...lines.map(l => measureText(l, '550 11px system-ui,sans-serif'))) + padX * 2;
+    const lh = lines.length * 13.5 + padY * 2;
+    for (const [dx, dy, anchor] of offsets) {
+      const tx = cx + dx, ty = cy + dy;
+      const left = anchor === 'start' ? tx - padX : anchor === 'end' ? tx - lw + padX : tx - lw / 2;
+      const right = left + lw;
+      const top = ty - 11 - padY, bottom = top + lh;
+      if (left < P.l + 3 || right > W - P.r - 3 || top < P.t + 2 || bottom > H - P.b - 3) continue;
+      if (occupied.some(b => left < b.right + 5 && right > b.left - 5 && top < b.bottom + 4 && bottom > b.top - 4)) continue;
+      if (ptDiscs.some(([px, py]) => (Math.abs(px - cx) > 1 || Math.abs(py - cy) > 1) && px > left - padPts && px < right + padPts && py > top - padPts && py < bottom + padPts)) continue;
+      if (avoidStair && segHitsBox({ left, right, top, bottom }, 3)) continue;
+      return { tx, ty, anchor, left, right, top, bottom, lw, lh };
+    }
+    return null;
+  };
+
+  const drawCallout = (cx, cy, box, lines, prefixNum = null, isExcl = false) => {
+    const lx = box.anchor === 'start' ? box.left : box.anchor === 'end' ? box.right : cx;
+    const ly = box.top + box.lh / 2;
+    labelG.append(svg('line', { x1: cx, y1: cy, x2: lx, y2: ly, class: 'leader' }));
+    labelG.append(svg('rect', { x: box.left, y: box.top, width: box.lw, height: box.lh, class: 'front-lbl-bg' + (isExcl ? ' is-excl' : '') }));
+    const t = svg('text', { x: box.tx, y: box.ty, 'text-anchor': box.anchor, class: 'front-lbl' + (isExcl ? ' is-excl' : '') });
+    lines.forEach((ln, idx) => {
+      const sp = svg('tspan', { x: box.tx, dy: idx === 0 ? 0 : 13.5 });
+      if (idx === 0 && prefixNum !== null) {
+        sp.append(svg('tspan', { class: 'front-lbl-num' }, `${prefixNum} `), document.createTextNode(ln));
+      } else {
+        sp.textContent = ln;
+      }
+      t.append(sp);
+    });
+    labelG.append(t);
+  };
+
+  const occupied = [];
+  const f2InView = front2Ordered.filter(r => {
+    const [cx, cy] = positions.get(r.id);
+    return cx >= P.l && cx <= W - P.r && cy >= P.t && cy <= H - P.b;
+  });
+
+  // Parity check: Tier 1 (full 2-line) -> Tier 2 (compact 1-line org/name) -> Tier 3 (numbered badges clear of staircase)
+  const compactName = r => {
+    const raw = (r.short || r.label).trim();
+    for (const sep of [' — ', ' · ', ' - ', ': ']) {
+      const i = raw.indexOf(sep);
+      if (i > 0 && i <= 18) return raw.slice(0, i).trim();
+    }
+    return wrapLabel(r, 14)[0];
+  };
+  const planFrontierLabels = (lineBuilder, padPts) => {
+    const tmpOcc = [], plans = [];
+    for (const r of f2InView) {
+      const [cx, cy] = positions.get(r.id);
+      const idx = front2Index.get(r.id);
+      const lines = lineBuilder(r);
+      const same = colocated(r);
+      if (same.length > 1) lines[lines.length - 1] += ` +${same.length - 1}`;
+      const measureLines = lines.map((ln, i) => i === 0 ? `${idx} ${ln}` : ln);
+      const box = tryPlaceBox(cx, cy, measureLines, tmpOcc, padPts);
+      if (!box) return [];
+      tmpOcc.push(box);
+      plans.push({ r, cx, cy, idx, lines, box });
+    }
+    return plans;
+  };
+  const maxCh = W > 560 ? 24 : 15;
+  let f2Plans = [];
+  if (f2InView.length && f2InView.length <= 6) {
+    f2Plans = planFrontierLabels(r => wrapLabel(r, maxCh), 11);
+    if (!f2Plans.length) f2Plans = planFrontierLabels(r => [compactName(r)], 10);
+  }
+
+  const epKey = $('mobile-ep-key');
+  epKey.replaceChildren();
+  epKey.classList.remove('show');
+
+  if (f2Plans.length) {
+    for (const p of f2Plans) {
+      occupied.push(p.box);
+      drawCallout(p.cx, p.cy, p.box, p.lines, p.idx, false);
+    }
+  } else {
+    for (const r of f2InView) {
+      const [cx, cy] = positions.get(r.id);
+      const idx = front2Index.get(r.id);
+      const badgeCandidates = [[cx + 18, cy - 16], [cx + 18, cy + 16], [cx - 18, cy - 18], [cx - 22, cy + 16], [cx, cy - 22], [cx, cy + 22]];
+      let bx = cx + 18, by = cy - 16;
+      for (const [tx, ty] of badgeCandidates) {
+        if (tx < P.l + 10 || tx > W - P.r - 10 || ty < P.t + 10 || ty > H - P.b - 10) continue;
+        const box = { left: tx - 9, right: tx + 9, top: ty - 9, bottom: ty + 9 };
+        if (segHitsBox(box, 2)) continue;
+        if (ptDiscs.some(([px, py]) => (Math.abs(px - cx) > 1 || Math.abs(py - cy) > 1) && Math.hypot(px - tx, py - ty) < 18)) continue;
+        bx = tx; by = ty; break;
+      }
+      occupied.push({ left: bx - 8, right: bx + 8, top: by - 8, bottom: by + 8 });
+      labelG.append(
+        svg('line', { x1: cx, y1: cy, x2: bx, y2: by, class: 'leader' }),
+        svg('rect', { x: bx - 7.5, y: by - 7.5, width: 15, height: 15, class: 'front-idx-bg' }),
+        svg('text', { x: bx, y: by, class: 'front-idx-txt' }, String(idx))
+      );
+      epKey.append(el('span', { class: 'mobile-ep-item' }, [
+        el('span', { class: 'mobile-ep-num', text: String(idx) }),
+        compactName(r)
+      ]));
+    }
+    if (f2InView.length) epKey.classList.add('show');
+  }
+
+  // Explicitly label non-complete upper-right outliers that beat a 2D frontier point on X & Y (so users see why staircase skips them)
+  if (front2Ordered.length) {
+    const exclOutliers = plotRows.filter(r =>
+      r.status !== 'complete' &&
+      front2Ordered.some(f => dominates(r, f, [state.x, state.y]))
+    ).slice(0, 2);
+    for (const r of exclOutliers) {
+      const [cx, cy] = positions.get(r.id);
+      if (cx < P.l || cx > W - P.r || cy < P.t || cy > H - P.b) continue;
+      const nm = wrapLabel(r, 18)[0];
+      const sub = nm.toLowerCase().includes(r.status) ? 'excluded from frontier' : `${r.status} · excluded`;
+      const lines = [nm, sub];
+      const box = tryPlaceBox(cx, cy, lines, occupied, 9, false);
+      if (box) {
+        occupied.push(box);
+        drawCallout(cx, cy, box, lines, null, true);
+      }
+    }
+  }
+
+  // Label non-2D ND-frontier points with explicit metric name (e.g. "Mercury · MIX 70%", "E · Latency 1s")
+  const ndOnly = plotRows.filter(r => frontN.has(r.id) && !front2.has(r.id));
+  const extraObjForNd = [...state.objectives].find(k => k !== state.x && k !== state.y);
+  const extraObjName = extraObjForNd ? (M[extraObjForNd].short || M[extraObjForNd].label).replace(/\s*%$/, '') : '';
+  const ndBudget = W > 560 ? 6 : 0;
+  let ndPlaced = 0;
+  for (const r of ndOnly) {
+    if (ndPlaced >= ndBudget) break;
+    const [cx, cy] = positions.get(r.id);
+    if (cx < P.l || cx > W - P.r || cy < P.t || cy > H - P.b) continue;
+    const base = compactName(r);
+    const valTag = extraObjForNd && num(r, extraObjForNd) !== null ? ` · ${extraObjName} ${fmtShort(extraObjForNd, num(r, extraObjForNd))}` : '';
+    const lines = [base + valTag];
+    const box = tryPlaceBox(cx, cy, lines, occupied, 9, true) || tryPlaceBox(cx, cy, [base], occupied, 7, true);
+    if (box) {
+      occupied.push(box);
+      const lx = box.anchor === 'start' ? box.left : box.anchor === 'end' ? box.right : cx;
+      const ly = box.top + box.lh / 2;
+      labelG.append(svg('line', { x1: cx, y1: cy, x2: lx, y2: ly, class: 'leader' }));
+      labelG.append(svg('rect', { x: box.left, y: box.top, width: box.lw, height: box.lh, class: 'front-lbl-bg' }));
+      const txt = box.lw < measureText(lines[0], '550 11px system-ui,sans-serif') ? base : lines[0];
+      labelG.append(svg('text', { x: box.tx, y: box.ty, 'text-anchor': box.anchor, class: 'front-lbl is-nd' }, txt));
+      ndPlaced++;
+    }
+  }
+
+  // Highlights / pins / selected (non-2D)
+  const extraIds = [...new Set([...(D.highlights || []), ...state.pins, ...(state.selected ? [state.selected] : [])])]
+    .filter(id => !front2.has(id) && positions.has(id));
+  const extraBudget = W > 760 ? 4 : 2;
+  let extraPlaced = 0;
+  for (const id of extraIds) {
+    if (extraPlaced >= extraBudget) break;
+    const r = plotRows.find(p => p.id === id);
+    if (!r) continue;
+    const [cx, cy] = positions.get(id);
+    const lines = wrapLabel(r, maxCh);
+    const box = tryPlaceBox(cx, cy, lines, occupied, 9);
+    if (box) {
+      occupied.push(box);
+      drawCallout(cx, cy, box, lines, null, false);
+      extraPlaced++;
+    }
+  }
+  chart.append(labelG);
+
+  // Crosshair & brush layer
+  xhairG = svg('g', { id: 'xhair-layer' });
+  chart.append(xhairG);
+  brushRect = svg('rect', { class: 'brush-rect', hidden: 'true' });
+  chart.append(brushRect);
+
+  if (!plotRows.length) {
+    chart.append(svg('text', { x: (P.l + W - P.r) / 2, y: H / 2, 'text-anchor': 'middle', class: 'axis-t' }, 'No plottable options under current filters'));
+  }
+  if (state.hoverGroup) chart.classList.add('group-hover');
+  else chart.classList.remove('group-hover');
+}
+
+function drawCrosshair(r) {
+  if (!xhairG) return;
+  xhairG.replaceChildren();
+  if (!r || !positions.has(r.id)) return;
+  const [cx, cy] = positions.get(r.id);
+  const { W, H, P } = plotMeta;
+  if (cx < P.l || cx > W - P.r || cy < P.t || cy > H - P.b) return;
+
+  // Beats quadrant shading (below-left in better-up-right space)
+  xhairG.append(
+    svg('rect', { x: P.l, y: cy, width: Math.max(0, cx - P.l), height: Math.max(0, H - P.b - cy), class: 'beats-rect' }),
+    svg('line', { x1: cx, y1: P.t, x2: cx, y2: H - P.b, class: 'xhair' }),
+    svg('line', { x1: P.l, y1: cy, x2: W - P.r, y2: cy, class: 'xhair' })
+  );
+  // X axis readout pill
+  const xTxt = fmtShort(state.x, num(r, state.x), true);
+  const xw = Math.max(32, measureText(xTxt, '600 10px monospace') + 10);
+  const xp = Math.max(P.l, Math.min(W - P.r - xw, cx - xw / 2));
+  xhairG.append(
+    svg('rect', { x: xp, y: H - P.b + 3, width: xw, height: 16, class: 'xpill-bg' }),
+    svg('text', { x: xp + xw / 2, y: H - P.b + 14, 'text-anchor': 'middle', class: 'xpill-txt' }, xTxt)
+  );
+  // Y axis readout pill
+  const yTxt = fmtShort(state.y, num(r, state.y), true);
+  const yw = Math.max(32, measureText(yTxt, '600 10px monospace') + 10);
+  xhairG.append(
+    svg('rect', { x: Math.max(2, P.l - yw - 4), y: cy - 8, width: yw, height: 16, class: 'xpill-bg' }),
+    svg('text', { x: Math.max(2, P.l - yw - 4) + yw / 2, y: cy + 3.5, 'text-anchor': 'middle', class: 'xpill-txt' }, yTxt)
+  );
+}
+
+function showTip(r) {
+  const pos = positions.get(r.id);
+  if (!pos) return;
+  state.hovered = r.id;
+  drawCrosshair(r);
+  setHoverClasses(r.id);
+
+  const head = el('div', { class: 'tt-h' }, [swatchSvg(r.group, r.status, 10), el('span', { text: r.short || r.label })]);
+  tip.replaceChildren(head, el('div', { class: 'tt-sub', text: `${r.group} · ${r.status}` }));
+  for (const k of primaryIds().slice(0, 4)) {
+    tip.append(el('div', { class: 'tt-r' }, [
+      el('span', { text: M[k].short || M[k].label }),
+      el('b', { text: fmt(k, num(r, k)) })
+    ]));
+  }
+  const footParts = [];
+  if (front2.has(r.id)) footParts.push(`2D front #${front2Index.get(r.id)}`);
+  if (frontN.has(r.id)) footParts.push('ND front');
+  const co = colocated(r);
+  if (co.length > 1) footParts.push(`×${co.length} at this point`);
+  if (footParts.length) tip.append(el('div', { class: 'tt-foot', text: footParts.join(' · ') }));
+
+  tip.hidden = false;
+  const wrap = $('chart-wrap');
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = pos[0] + 16;
+  if (left + tw > wrap.clientWidth - 6) left = pos[0] - tw - 16;
+  left = Math.max(4, Math.min(wrap.clientWidth - tw - 4, left));
+  let top = pos[1] - th / 2;
+  top = Math.max(4, Math.min(wrap.clientHeight - th - 4, top));
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+}
+
+function setHoverClasses(id) {
+  for (const e of chart.querySelectorAll('.pt.is-hover')) e.classList.remove('is-hover');
+  for (const e of $('tbody').querySelectorAll('tr.is-hover')) e.classList.remove('is-hover');
+  if (!id) return;
+  const pt = chart.querySelector(`.pt[data-id="${CSS.escape(id)}"]`);
+  if (pt) pt.classList.add('is-hover');
+  const tr = $('tbody').querySelector(`tr[data-id="${CSS.escape(id)}"]`);
+  if (tr) tr.classList.add('is-hover');
+}
+
+function hideTip() {
+  state.hovered = null;
+  tip.hidden = true;
+  if (xhairG) xhairG.replaceChildren();
+  setHoverClasses(null);
+}
+
+// Delegated SVG interaction: hover snap (28px), click inspect, drag-brush zoom, double-click reset, keyboard nav
+function nearestPoint(px, py, maxDist = 28) {
+  let best = null, bestD = maxDist;
+  for (const r of plotRows) {
+    const pos = positions.get(r.id);
+    if (!pos) continue;
+    const d = Math.hypot(pos[0] - px, pos[1] - py);
+    if (d < bestD) { bestD = d; best = r; }
+  }
+  return best;
+}
+
+function svgCoords(e) {
+  const rect = chart.getBoundingClientRect();
+  return [e.clientX - rect.left, e.clientY - rect.top];
+}
+
+chart.addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
+  const [px, py] = svgCoords(e);
+  if (brushStart) {
+    const x0 = Math.min(brushStart[0], px), y0 = Math.min(brushStart[1], py);
+    const w = Math.abs(px - brushStart[0]), h = Math.abs(py - brushStart[1]);
+    if (w > 6 || h > 6) {
+      brushRect.removeAttribute('hidden');
+      brushRect.setAttribute('x', x0); brushRect.setAttribute('y', y0);
+      brushRect.setAttribute('width', w); brushRect.setAttribute('height', h);
+      hideTip();
+    }
+    return;
+  }
+  const hit = nearestPoint(px, py, 28);
+  if (hit) {
+    if (hit.id !== state.hovered) showTip(hit);
+  } else if (state.hovered) {
+    hideTip();
+  }
 });
-for(const mode of ['all','pair','nd'])$('table-'+mode).addEventListener('click',()=>{state.tableMode=mode;drawTable();updateInspector();syncUrl();});
-$('compare-ends').addEventListener('click',()=>{if(!state.pins.length){state.pins=[...new Set(ends)];updateComparison();syncUrl();$('compare').scrollIntoView({block:'nearest'});}});
-$('fit-visible').checked=state.fit;$('fit-visible').addEventListener('change',e=>{state.fit=e.target.checked;draw();});
-$('ins-compare').addEventListener('click',()=>{if(state.selected)togglePin(state.selected);});
-$('compare-clear').addEventListener('click',()=>{state.pins=[];updateComparison();syncUrl();$('compare-live').textContent='Comparison cleared.';});
-$('mobile-columns').addEventListener('click',e=>{state.allColumns=!state.allColumns;e.target.setAttribute('aria-pressed',state.allColumns);e.target.textContent=state.allColumns?'Active axes':'All metrics';$('table').classList.toggle('all-columns',state.allColumns);});
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-id]')&&!e.target.closest('#inspector')&&!e.target.closest('#compare'))dismiss();});
-document.addEventListener('pointermove',()=>{tipSuppressed=false;},{capture:true,passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss(true);else tipSuppressed=false;},{capture:true});
-let width=0,frame=0;
-new ResizeObserver(()=>{const w=$('chart-wrap').clientWidth;if(w!==width){width=w;cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);}}).observe($('chart-wrap'));
-updateControls();draw();
+
+chart.addEventListener('pointerleave', () => { if (!brushStart) hideTip(); });
+
+chart.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || e.pointerType !== 'mouse') return;
+  const [px, py] = svgCoords(e);
+  const { W, H, P } = plotMeta;
+  if (px >= P.l && px <= W - P.r && py >= P.t && py <= H - P.b) {
+    brushStart = [px, py];
+    chart.setPointerCapture(e.pointerId);
+  }
+});
+
+chart.addEventListener('pointerup', e => {
+  const [px, py] = svgCoords(e);
+  if (brushStart) {
+    const [sx, sy] = brushStart;
+    brushStart = null;
+    brushRect.setAttribute('hidden', 'true');
+    if (Math.abs(px - sx) > 16 && Math.abs(py - sy) > 16 && curScales) {
+      state.zoom = {
+        x: [curScales.x.fromPx(sx), curScales.x.fromPx(px)],
+        y: [curScales.y.fromPx(sy), curScales.y.fromPx(py)]
+      };
+      schedule(['controls', 'plot']);
+      return;
+    }
+  }
+  const snapR = e.pointerType === 'touch' ? 38 : 28;
+  const hit = nearestPoint(px, py, snapR);
+  if (hit) selectRow(hit.id, e.pointerType === 'touch');
+  else if (state.selected && e.pointerType === 'touch') dismiss(false);
+});
+
+chart.addEventListener('dblclick', () => {
+  if (state.zoom) { state.zoom = null; schedule(['controls', 'plot']); }
+});
+
+chart.setAttribute('tabindex', '0');
+chart.addEventListener('keydown', e => {
+  if (!plotRows.length) return;
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+    e.preventDefault();
+    const curId = state.hovered || state.selected || (front2Ordered[0]?.id || plotRows[0].id);
+    const curPos = positions.get(curId);
+    if (!curPos) return;
+    const dx = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    const dy = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    let best = null, bestScore = Infinity;
+    for (const r of plotRows) {
+      if (r.id === curId) continue;
+      const p = positions.get(r.id);
+      const vx = p[0] - curPos[0], vy = p[1] - curPos[1];
+      const proj = vx * dx + vy * dy;
+      if (proj <= 2) continue;
+      const perp = Math.abs(vx * dy - vy * dx);
+      const sc = proj + perp * 2.5;
+      if (sc < bestScore) { bestScore = sc; best = r; }
+    }
+    if (best) showTip(best);
+  } else if ((e.key === 'Enter' || e.key === ' ') && state.hovered) {
+    e.preventDefault();
+    selectRow(state.hovered);
+  }
+});
+
+// Rail: Stats, Key, Interactive Groups, Frontier Walk
+function buildStatsAndKey(statsEl, keyEl) {
+  const unplotted = visibleRows.filter(r => !positions.has(r.id));
+  const objNames = [...state.objectives].map(k => M[k].short || M[k].label);
+  const items = [
+    [unplotted.length ? `${plotRows.length}/${cohortRows.length}` : `${visibleRows.length}/${cohortRows.length}`, unplotted.length ? 'plotted' : 'shown', 'Visible options under active filters'],
+    [String(front2.size), 'on 2D front', `Non-dominated on ${M[state.x].label} & ${M[state.y].label} (complete only)`],
+    [String(frontN.size), `on ${state.objectives.size}-metric front`, `Non-dominated across: ${objNames.join(', ')}`]
+  ];
+  if (unplotted.length) {
+    const missY = unplotted.every(r => !valid(r, state.y) && valid(r, state.x));
+    const missX = unplotted.every(r => !valid(r, state.x) && valid(r, state.y));
+    const reason = missY ? `missing ${M[state.y].short || M[state.y].label}` : missX ? `missing ${M[state.x].short || M[state.x].label}` : 'not plotted';
+    items.push([String(unplotted.length), reason, 'Excluded from scatter due to missing axis value; visible in table']);
+  }
+  statsEl.replaceChildren(...items.map(([n, l, t]) => el('span', { title: t }, [el('b', { text: n }), ' ' + l])));
+
+  keyEl.replaceChildren();
+  const addK = (markEl, label) => keyEl.append(el('span', { class: 'key-item' }, [markEl, label]));
+  if (front2.size) addK(el('span', { class: 'k-line' }), '2D front');
+  if (frontN.size && (frontN.size !== front2.size || [...frontN].some(id => !front2.has(id)))) {
+    const ndLbl = objNames.length <= 3 ? `Ring: ${objNames.join(' · ')} front` : `${state.objectives.size}-metric front`;
+    addK(el('span', { class: 'k-ring' }), ndLbl);
+  }
+  const refRows = visibleRows.filter(r => r.status === 'reference');
+  if (refRows.length) {
+    const allDiamond = refRows.every(r => groupShape(r.group) === 'diamond');
+    const s = svg('svg', { class: 'sw-ico', viewBox: '0 0 12 12', width: 10, height: 10 });
+    if (allDiamond) s.append(svg('polygon', { points: '6,1 11,6 6,11 1,6', fill: 'none', stroke: 'var(--ts-muted)', 'stroke-width': 1.5 }), svg('circle', { cx: 6, cy: 6, r: 1.6, fill: 'var(--ts-muted)' }));
+    else s.append(svg('circle', { cx: 6, cy: 6, r: 4.2, fill: 'none', stroke: 'var(--ts-muted)', 'stroke-width': 1.5 }), svg('circle', { cx: 6, cy: 6, r: 1.6, fill: 'var(--ts-muted)' }));
+    addK(s, 'Reference (excl.)');
+  }
+  if (visibleRows.some(r => r.status !== 'complete' && r.status !== 'reference')) addK(el('span', { class: 'k-hol' }), 'Est. / partial (excl.)');
+  if (state.x in state.thresholds || state.y in state.thresholds) addK(el('span', { class: 'k-con' }), 'Threshold');
+  if (state.color) addK(el('span', { class: 'k-ramp' }), M[state.color].short || M[state.color].label);
+}
+
+function buildGroupList(container, cohortGroups) {
+  container.replaceChildren();
+  const soloGroup = state.groups.size === 1 ? [...state.groups][0] : null;
+  for (const g of cohortGroups) {
+    const cnt = cohortRows.filter(r => r.group === g && state.statuses.has(r.status) &&
+      Object.entries(state.thresholds).every(([k, t]) => num(r, k) !== null && (M[k].direction === 'max' ? num(r, k) >= t : num(r, k) <= t))).length;
+    const on = state.groups.has(g);
+    const row = el('div', { class: 'grp-row' + (on ? '' : ' off') + (soloGroup === g ? ' solo' : '') });
+    const swBtn = el('button', { type: 'button', class: 'grp-sw-btn', 'aria-label': `Toggle ${g}`, title: 'Toggle group' }, [swatchSvg(g, 'complete', 10)]);
+    const nmBtn = el('button', { type: 'button', class: 'grp-name-btn', text: g, title: `${g} (click to solo, Shift-click to add)` });
+    const soloBtn = el('button', { type: 'button', class: 'grp-solo-btn', text: soloGroup === g ? 'all' : 'solo', title: soloGroup === g ? 'Show all groups' : `Solo ${g}` });
+    const cntEl = el('span', { class: 'grp-cnt', text: String(cnt) });
+
+    const doSolo = e => {
+      e.stopPropagation();
+      if (e.shiftKey) state.groups.has(g) ? state.groups.delete(g) : state.groups.add(g);
+      else if (state.groups.size === 1 && state.groups.has(g)) state.groups = new Set(groups);
+      else state.groups = new Set([g]);
+      schedule(['derive', 'controls', 'plot', 'rail', 'inspector', 'compare', 'table']);
+    };
+    swBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      state.groups.has(g) ? state.groups.delete(g) : state.groups.add(g);
+      schedule(['derive', 'controls', 'plot', 'rail', 'inspector', 'compare', 'table']);
+    });
+    nmBtn.addEventListener('click', doSolo);
+    soloBtn.addEventListener('click', doSolo);
+    row.addEventListener('pointerenter', () => {
+      state.hoverGroup = g;
+      chart.classList.add('group-hover');
+      for (const p of chart.querySelectorAll('.pt')) p.classList.toggle('is-ghover', p.dataset.group === g);
+    });
+    row.addEventListener('pointerleave', () => {
+      state.hoverGroup = null;
+      chart.classList.remove('group-hover');
+      for (const p of chart.querySelectorAll('.pt.is-ghover')) p.classList.remove('is-ghover');
+    });
+    row.append(swBtn, nmBtn, soloBtn, cntEl);
+    container.append(row);
+  }
+}
+
+function fmtDelta(k, fromVal, toVal) {
+  const d = toVal - fromVal;
+  const sign = d > 0 ? '+' : d < 0 ? '−' : '';
+  const abs = Math.abs(d);
+  const m = M[k];
+  const str = fmtShort(k, abs, m.format !== 'percent');
+  let out = m.format === 'percent' ? `${sign}${str.replace('%', '')} pp` : `${sign}${str}`;
+  if (m.scale === 'log' && fromVal > 0 && toVal > 0) {
+    const ratio = toVal > fromVal ? toVal / fromVal : fromVal / toVal;
+    if (ratio >= 1.5) {
+      const rStr = ratio >= 10 ? Math.round(ratio) : Number(ratio.toFixed(1));
+      out += ` (${rStr}× ${toVal > fromVal ? 'higher' : 'lower'})`;
+    }
+  }
+  return out;
+}
+
+function paintRail() {
+  buildStatsAndKey($('counts-rail'), $('key-rail'));
+  buildStatsAndKey($('counts-inline'), $('key-inline'));
+
+  const cohortGroups = groups.filter(g => cohortRows.some(r => r.group === g));
+  const filteredGroups = cohortGroups.some(g => !state.groups.has(g));
+  $('rail-groups-all').hidden = !filteredGroups;
+  buildGroupList($('rail-groups-list'), cohortGroups);
+  buildGroupList($('pop-groups-list'), cohortGroups);
+
+  // Inline groups strip for medium viewports when <=6 groups
+  const ig = $('inline-groups'); ig.replaceChildren();
+  if (cohortGroups.length <= 6 && cohortGroups.length > 1) {
+    for (const g of cohortGroups) {
+      const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': state.groups.has(g) }, [swatchSvg(g, 'complete', 9), g]);
+      b.addEventListener('click', () => {
+        state.groups.has(g) ? state.groups.delete(g) : state.groups.add(g);
+        schedule(['derive', 'controls', 'plot', 'rail', 'inspector', 'compare', 'table']);
+      });
+      ig.append(b);
+    }
+  }
+
+  // Frontier walk (Lens)
+  const wList = $('walk-list'); wList.replaceChildren();
+  $('compare-ends').hidden = ends.length < 2 || state.pins.length > 0;
+  $('lens-kicker').textContent = front2Ordered.length ? `Frontier walk · ${front2Ordered.length}` : 'Frontier walk';
+
+  if (!front2Ordered.length) {
+    wList.append(el('p', { class: 'walk-empty', text: 'No complete option with both axis values matches current filters.' }));
+    return;
+  }
+  if (front2Ordered.length === 1) {
+    const r = front2Ordered[0];
+    const b = makeWalkItem(r, 1, 'Wins both axes');
+    wList.append(b);
+    return;
+  }
+  const shown = front2Ordered.slice(0, 7);
+  const cleanName = k => (M[k].short || M[k].label).replace(/\s*%$/, '');
+  shown.forEach((r, idx) => {
+    const tag = idx === 0 ? `Best ${cleanName(state.y)}` : idx === front2Ordered.length - 1 ? `Best ${cleanName(state.x)}` : 'Trade-off';
+    wList.append(makeWalkItem(r, idx + 1, tag));
+    if (idx + 1 < shown.length) {
+      const next = shown[idx + 1];
+      const dxStr = fmtDelta(state.x, num(r, state.x), num(next, state.x));
+      const dyStr = fmtDelta(state.y, num(r, state.y), num(next, state.y));
+      wList.append(el('div', { class: 'walk-delta' }, [
+        'Next step: ',
+        el('span', { class: 'wd-part', text: `${dxStr} ${cleanName(state.x)}` }),
+        ', ',
+        el('span', { class: 'wd-part', text: `${dyStr} ${cleanName(state.y)}` })
+      ]));
+    }
+  });
+  if (front2Ordered.length > 7) {
+    wList.append(el('div', { class: 'walk-delta', text: `+${front2Ordered.length - 7} more on 2D frontier · filter table to 2D front` }));
+  }
+}
+
+function makeWalkItem(r, idx, tag) {
+  const cleanName = k => (M[k].short || M[k].label).replace(/\s*%$/, '');
+  const extraObj = [...state.objectives].find(k => k !== state.x && k !== state.y && num(r, k) !== null);
+  const metricsEl = el('div', { class: 'walk-metrics' }, [
+    el('span', {}, [cleanName(state.x) + ' ', el('b', { text: fmtShort(state.x, num(r, state.x), true, colDecimals[state.x]) })]),
+    el('span', {}, [cleanName(state.y) + ' ', el('b', { text: fmtShort(state.y, num(r, state.y), true, colDecimals[state.y]) })]),
+    ...(extraObj ? [el('span', {}, [cleanName(extraObj) + ' ', el('b', { text: fmtShort(extraObj, num(r, extraObj), true, colDecimals[extraObj]) })])] : [])
+  ]);
+  const main = el('div', { class: 'walk-main' }, [
+    ...(tag ? [el('span', { class: 'walk-eyebrow', text: tag })] : []),
+    el('span', { class: 'walk-name', text: r.label, title: r.label }),
+    metricsEl
+  ]);
+  const b = el('button', { type: 'button', class: 'walk-item' + (state.selected === r.id ? ' is-sel' : '') }, [
+    el('span', { class: 'walk-num', text: String(idx) }),
+    main
+  ]);
+  b.addEventListener('click', () => selectRow(r.id));
+  b.addEventListener('pointerenter', () => showTip(r));
+  b.addEventListener('pointerleave', hideTip);
+  return b;
+}
+
+// Inspector
+function selectRow(id, scrollOnNarrow = false) {
+  hideTip();
+  state.selected = state.selected === id ? null : id;
+  state.showAllInsMetrics = false;
+  state.noteExpanded = false;
+  schedule(['plot', 'rail', 'inspector', 'table']);
+  if (state.selected && (scrollOnNarrow || $('ts').clientWidth < 1040)) {
+    requestAnimationFrame(() => $('rail-focus')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+  }
+}
+
+function dismiss(restore = false) {
+  hideTip();
+  state.selected = null;
+  schedule(['plot', 'rail', 'inspector', 'table']);
+  if (restore) chart.focus();
+}
+
+function paintInspector() {
+  const r = visibleRows.find(p => p.id === state.selected);
+  if (!r) {
+    state.selected = null;
+    $('inspector').hidden = true;
+    $('lens-pane').hidden = false;
+    return;
+  }
+  $('lens-pane').hidden = true;
+  $('inspector').hidden = false;
+
+  const eb = $('ins-eyebrow');
+  const ebParts = [r.group, r.status];
+  if (front2.has(r.id)) ebParts.push(`2D front #${front2Index.get(r.id)}`);
+  if (frontN.has(r.id)) ebParts.push('ND front');
+  eb.replaceChildren(swatchSvg(r.group, r.status, 10), el('span', { text: ebParts.join(' · ') }));
+  $('ins-title').textContent = r.label;
+  updatePinButton($('ins-compare'), r.id, true);
+
+  const objectives = [...state.objectives];
+  const eligRows = visibleRows.filter(p => eligible(p, objectives));
+  const blockers = eligible(r, objectives) && objectives.length ? eligRows.filter(p => dominates(p, r, objectives)) : [];
+  $('ins-why').textContent = r.status !== 'complete'
+    ? `Not frontier-eligible (${r.status}).`
+    : !objectives.length
+      ? 'No ND objectives selected.'
+      : !eligible(r, objectives)
+        ? 'Not frontier-eligible: missing an objective value.'
+        : blockers.length
+          ? `Dominated on selected objectives by ${blockers.slice(0, 3).map(p => p.short || p.label).join('; ')}${blockers.length > 3 ? ` +${blockers.length - 3} more` : ''}.`
+          : 'Pareto-optimal on all selected objectives: no visible complete option beats it without a tradeoff.';
+
+  const pSet = new Set(primaryIds());
+  const shownMetrics = state.showAllInsMetrics ? D.metrics : D.metrics.filter(m => pSet.has(m.id));
+  $('ins-grid').replaceChildren(...shownMetrics.map(m => el('div', { class: 'ins-m' }, [
+    el('span', { class: 'ml', text: m.label, title: m.description || m.label }),
+    el('span', { class: 'mv', text: fmt(m.id, num(r, m.id)) })
+  ])));
+  const moreCount = D.metrics.length - pSet.size;
+  $('ins-all-btn').hidden = moreCount <= 0;
+  $('ins-all-btn').textContent = state.showAllInsMetrics ? 'Show key metrics' : `All ${D.metrics.length} metrics (+${moreCount})`;
+
+  const ol = $('overlap-list'); ol.replaceChildren();
+  const ties = colocated(r).filter(p => p.id !== r.id);
+  if (ties.length) {
+    ol.append(el('span', { text: 'Same point:' }));
+    for (const p of ties) {
+      const b = el('button', { type: 'button', class: 'chip', text: p.short || p.label });
+      b.addEventListener('click', () => { state.selected = p.id; schedule(['plot', 'rail', 'inspector', 'table']); });
+      ol.append(b);
+    }
+  }
+
+  const tg = $('ins-tags'); tg.replaceChildren();
+  for (const t of (r.tags || [])) tg.append(el('span', { class: 'ins-tag', text: t }));
+
+  const noteEl = $('ins-note');
+  noteEl.textContent = r.note || '';
+  noteEl.classList.toggle('clamped', !state.noteExpanded);
+  $('ins-note-more').hidden = !r.note || r.note.length < 360;
+  $('ins-note-more').textContent = state.noteExpanded ? 'Show less' : 'Show full note';
+
+  const lnks = $('ins-links'); lnks.replaceChildren();
+  for (const link of (r.links || [])) {
+    const url = safeLink(link.url);
+    if (url) lnks.append(el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: link.label + ' ↗' }));
+  }
+  const audio = safeLink(r.audio);
+  if (audio) lnks.append(el('audio', { src: audio, controls: '', preload: 'none', 'aria-label': 'Audio evidence' }));
+}
+
+// Comparison shortlist
+function updatePinButton(button, id, full = false) {
+  const idx = state.pins.indexOf(id), pinned = idx >= 0;
+  const r = D.rows.find(p => p.id === id);
+  button.textContent = full ? (pinned ? `Pinned (${['A', 'B', 'C'][idx]})` : 'Compare') : (pinned ? ['A', 'B', 'C'][idx] : '+');
+  button.setAttribute('aria-pressed', pinned);
+  button.setAttribute('aria-label', (pinned ? 'Remove ' : 'Compare ') + r.label);
+  button.disabled = !pinned && state.pins.length >= 3;
+}
+
+function togglePin(id) {
+  if (state.pins.includes(id)) state.pins = state.pins.filter(p => p !== id);
+  else if (state.pins.length < 3) state.pins.push(id);
+  schedule(['plot', 'rail', 'inspector', 'compare', 'table']);
+  $('compare-live').textContent = `${state.pins.length} of 3 options pinned for comparison.`;
+}
+
+function paintCompare() {
+  const rows = state.pins.map(id => D.rows.find(r => r.id === id)).filter(Boolean);
+  $('compare').hidden = !rows.length;
+  if (!rows.length) return;
+
+  const chips = $('compare-chips'); chips.replaceChildren();
+  rows.forEach((r, i) => {
+    const rm = el('button', { type: 'button', text: '×', 'aria-label': 'Remove ' + r.label });
+    rm.addEventListener('click', () => togglePin(r.id));
+    chips.append(el('span', { class: 'pin-pill' }, [
+      el('span', { class: 'pin-letter', text: ['A', 'B', 'C'][i] }),
+      el('span', { text: r.short || r.label }),
+      rm
+    ]));
+  });
+
+  const table = $('compare-table'); table.replaceChildren();
+  const head = el('tr', {}, [el('th', { scope: 'col', text: 'Metric' })]);
+  rows.forEach((r, i) => {
+    const isVis = visibleRows.some(p => p.id === r.id);
+    const th = el('th', { scope: 'col' }, [
+      `${['A', 'B', 'C'][i]} · ${r.short || r.label}`,
+      el('span', { class: isVis ? 'delta' : 'out', text: r.status + (isVis ? '' : ' · filtered out') })
+    ]);
+    head.append(th);
+  });
+
+  const pSet = new Set(primaryIds());
+  const cMetrics = state.allColumns ? D.metrics : D.metrics.filter(m => pSet.has(m.id));
+  const tbody = el('tbody');
+  for (const m of cMetrics) {
+    const vals = rows.filter(r => r.status === 'complete' && num(r, m.id) !== null).map(r => score(r, m.id));
+    const best = vals.length ? Math.max(...vals) : null;
+    const tr = el('tr', {}, [el('th', { scope: 'row', text: m.label })]);
+    rows.forEach((r, i) => {
+      const v = num(r, m.id), base = num(rows[0], m.id);
+      const isBest = r.status === 'complete' && v !== null && score(r, m.id) === best;
+      const td = el('td', { class: isBest ? 'best' : '' }, [fmt(m.id, v)]);
+      if (i > 0 && v !== null && base !== null) {
+        const d = v - base, exact = Number(d.toPrecision(7));
+        td.append(el('span', { class: 'delta', text: (exact > 0 ? '+' : '') + (m.format === 'percent' ? `${exact} pp` : fmt(m.id, exact, false, false)) + ' vs A' }));
+      }
+      tr.append(td);
+    });
+    tbody.append(tr);
+  }
+  table.append(el('thead', {}, [head]), tbody);
+}
+
+// Table
+function paintTable() {
+  const pList = primaryIds();
+  const extraIds = D.metrics.map(m => m.id).filter(id => !pList.includes(id));
+  const orderedIds = [...pList, ...extraIds];
+  const columns = [['label', 'Option'], ...orderedIds.map(id => [id, M[id].short || M[id].label])];
+
+  const colClass = key => {
+    if (key === 'label') return 'name-col';
+    if (key === state.x || key === state.y) return 'ax-col obj-col';
+    if (pList.includes(key)) return 'mid-col' + (state.objectives.has(key) ? ' obj-col' : '');
+    return 'extra-col';
+  };
+
+  const headTr = el('tr');
+  for (const [key, label] of columns) {
+    const m = M[key];
+    const isObjHdr = key in M && state.objectives.has(key);
+    const th = el('th', {
+      scope: 'col', class: colClass(key) + (isObjHdr ? ' obj-hdr' : ''),
+      'aria-sort': state.sort === key ? (state.ascending ? 'ascending' : 'descending') : 'none',
+      title: m ? `${m.label} (${m.unit}) · ${m.direction === 'max' ? 'higher' : 'lower'} is better${isObjHdr ? ' · Pareto objective' : ''}${m.description ? ' — ' + m.description : ''}` : 'Option name'
+    });
+    const b = el('button', { type: 'button', class: 'sort' }, [
+      el('span', { text: label }),
+      ...(state.sort === key ? [el('span', { class: 's-dir', text: state.ascending ? '↑' : '↓' })] : [])
+    ]);
+    b.addEventListener('click', () => {
+      state.ascending = state.sort === key ? !state.ascending : !(key in M) || M[key].direction === 'min';
+      state.sort = key;
+      schedule(['table']);
+    });
+    th.append(b);
+    headTr.append(th);
+  }
+  $('thead').replaceChildren(headTr);
+
+  const qLow = state.search.toLowerCase();
+  const tableRows = visibleRows.filter(r =>
+    (state.tableMode === 'all' || (state.tableMode === 'pair' ? front2 : frontN).has(r.id)) &&
+    matchesSearch(r, qLow)
+  );
+  const valOf = r => state.sort in M ? num(r, state.sort) : r[state.sort];
+  const sorted = [...tableRows].sort((a, b) => {
+    if (state.sort in M) {
+      const ac = a.status === 'complete' ? 0 : 1, bc = b.status === 'complete' ? 0 : 1;
+      if (ac !== bc) return ac - bc;
+    }
+    const av = valOf(a), bv = valOf(b);
+    if (av === null) return bv === null ? 0 : 1;
+    if (bv === null) return -1;
+    const diff = typeof av === 'number' ? av - bv : String(av).localeCompare(bv);
+    return state.ascending ? diff : -diff;
+  });
+
+  // Objective ranges for subtle 2px meter bars
+  const objDomains = Object.create(null);
+  for (const k of state.objectives) objDomains[k] = rawDomain(k, visibleRows);
+
+  const frag = document.createDocumentFragment();
+  for (const r of sorted) {
+    const plotted = positions.has(r.id);
+    const isF2 = front2.has(r.id), isFN = frontN.has(r.id), isExcl = r.status !== 'complete';
+    const rowCls = [plotted ? '' : 'not-plotted', isExcl ? 'is-excl' : '', isF2 ? 'is-f2' : '', isFN ? 'is-fn' : '', state.selected === r.id ? 'is-sel' : ''].filter(Boolean).join(' ');
+    const tr = el('tr', { 'data-id': r.id, tabindex: '0', class: rowCls });
+    const pin = el('button', { type: 'button', class: 'row-pin', 'data-pin': r.id });
+    updatePinButton(pin, r.id, false);
+    pin.addEventListener('click', e => { e.stopPropagation(); togglePin(r.id); });
+
+    const badges = [];
+    if (!plotted) {
+      const miss = !valid(r, state.y) ? (M[state.y].short || M[state.y].label) : (M[state.x].short || M[state.x].label);
+      badges.push(el('span', { class: 'name-meta', text: `missing ${miss}` }));
+    } else if (r.status !== 'complete') {
+      badges.push(el('span', { class: 'name-meta', text: r.status }));
+    }
+    if (isF2) badges.push(el('span', { class: 'badge f2', text: `2D #${front2Index.get(r.id)}` }));
+    if (isFN) badges.push(el('span', { class: 'badge fn', text: `${state.objectives.size}M`, title: `On ${state.objectives.size}-metric frontier` }));
+
+    const parts = r.label.includes(' — ') ? r.label.split(' — ') : null;
+    const bodyChildren = [];
+    if (parts && parts.length === 2) {
+      bodyChildren.push(el('span', { class: 'name-org', text: parts[0] }));
+      bodyChildren.push(el('span', { class: 'name-txt', text: r.label, 'data-mobile': parts[1], title: `${r.label} — ${r.group}` }));
+    } else {
+      bodyChildren.push(el('span', { class: 'name-txt', text: r.label, title: `${r.label} — ${r.group}` }));
+    }
+    if (badges.length) bodyChildren.push(el('span', { class: 'name-badges' }, badges));
+    const body = el('div', { class: 'name-body' }, bodyChildren);
+    if (parts && parts.length === 2 && $('ts').clientWidth < 560) {
+      bodyChildren[1].textContent = parts[1];
+    }
+    tr.append(el('td', {}, [el('div', { class: 'name-cell' }, [swatchSvg(r.group, r.status, 10), body, pin])]));
+
+    for (const k of orderedIds) {
+      const v = num(r, k);
+      const isObj = state.objectives.has(k) && v !== null;
+      const td = el('td', {
+        class: colClass(k) + (v === null ? ' na' : '') + (isObj ? ' obj-cell' : ''),
+        text: fmtShort(k, v, true, colDecimals[k]),
+        title: v === null ? 'No value' : fmt(k, v)
+      });
+      if (isObj) {
+        const [lo, hi] = objDomains[k];
+        const m = M[k];
+        let pct;
+        if (m.scale === 'log' && lo > 0 && hi > 0 && v > 0) {
+          const lLo = Math.log10(lo), lHi = Math.log10(hi);
+          pct = lHi === lLo ? 1 : (Math.log10(v) - lLo) / (lHi - lLo);
+          if (m.direction === 'min') pct = 1 - pct;
+        } else if (m.direction === 'max') {
+          const base = lo >= 0 ? 0 : lo;
+          const top = m.format === 'percent' && hi <= 100 && hi > 50 ? 100 : hi;
+          pct = top === base ? 1 : (v - base) / (top - base);
+        } else {
+          pct = hi === 0 ? 1 : 1 - (v / (hi * 1.05));
+        }
+        td.style.setProperty('--p', Math.max(5, Math.min(100, Math.round(pct * 100))) + '%');
+      }
+      tr.append(td);
+    }
+
+    tr.addEventListener('click', () => selectRow(r.id));
+    tr.addEventListener('pointerenter', () => showTip(r));
+    tr.addEventListener('pointerleave', hideTip);
+    tr.addEventListener('keydown', e => {
+      if (e.target === tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectRow(r.id); }
+      else if (e.key === 'ArrowDown' && tr.nextElementSibling) { e.preventDefault(); tr.nextElementSibling.focus(); }
+      else if (e.key === 'ArrowUp' && tr.previousElementSibling) { e.preventDefault(); tr.previousElementSibling.focus(); }
+    });
+    frag.append(tr);
+  }
+  $('tbody').replaceChildren(frag);
+  $('table').classList.toggle('all-cols', state.allColumns);
+  $('table').classList.toggle('sparse-tbl', orderedIds.length <= 4);
+  $('empty').hidden = visibleRows.length > 0;
+  $('table-wrap').hidden = !visibleRows.length;
+  if (!sorted.length && visibleRows.length) {
+    $('tbody').append(el('tr', {}, [el('td', { colspan: columns.length, style: 'text-align:center;color:var(--ts-muted);padding:16px', text: 'No matching rows in this table view.' })]));
+  }
+}
+
+initHeaderAndStatic();
+let lastW = 0;
+new ResizeObserver(() => {
+  const w = $('chart-wrap').clientWidth;
+  if (w && w !== lastW) { lastW = w; schedule(['plot']); }
+}).observe($('chart-wrap'));
+schedule(['derive', 'controls', 'plot', 'rail', 'inspector', 'compare', 'table']);
 </script>
 </body>
 </html>

@@ -1,31 +1,56 @@
 # Data contract
 
-Generate one UTF-8 JSON object. Use stable metric and row IDs. The renderer embeds it in a self-contained HTML document; no service, CDN, or package install is needed.
+Generate one UTF-8 JSON object with stable metric and row IDs. `scripts/render.py` validates it and embeds it in a self-contained offline HTML document (zero CDN, zero packages, ~35 ms build).
 
-    {
-      "title": "Writer quality vs cost",
-      "description": "Same three held-out prompts, blind graders; USD at stated API rates.",
-      "source": "Experiment report, 2026-12-07",
-      "metrics": [
-        {"id":"cost","label":"Cost","unit":"USD/chapter","direction":"min","scale":"log","format":"currency"},
-        {"id":"quality","label":"Quality","unit":"/10","direction":"max","scale":"linear","format":"number"},
-        {"id":"seconds","label":"First audio","unit":"s","direction":"min","scale":"linear","format":"number"}
-      ],
-      "defaults":{"x":"cost","y":"quality","objectives":["cost","quality","seconds"]},
-      "rows":[
-        {"id":"a","label":"A · medium","group":"Baseline","status":"complete","values":{"cost":0.04,"quality":7.2,"seconds":12},"note":"3/3 prompts; seven blind judges","links":[{"label":"Receipt","url":"https://example.com/receipt"}]},
-        {"id":"b","label":"B · low","group":"Climb","status":"partial","values":{"cost":0.02,"quality":null,"seconds":9},"note":"2/3 prompts; grading pending"}
-      ]
-    }
+```json
+{
+  "title": "Writer quality vs cost",
+  "description": "Compare writing setups across quality, modeled cost, and latency.",
+  "method": "Same three held-out prompts, seven blind graders; USD at stated API rates.",
+  "source": "Experiment report, 2026-12-07",
+  "metrics": [
+    {"id":"cost","label":"Cost","short":"Cost","unit":"USD/chapter","direction":"min","scale":"log","format":"currency","primary":true},
+    {"id":"quality","label":"Quality","short":"Quality","unit":"/10","direction":"max","scale":"linear","format":"number","primary":true,"decimals":1},
+    {"id":"seconds","label":"First audio","short":"Latency","unit":"s","direction":"min","scale":"linear","format":"number","primary":true}
+  ],
+  "defaults": {"x":"cost","y":"quality","objectives":["cost","quality","seconds"]},
+  "highlights": ["a"],
+  "presets": [
+    {"id":"budget","label":"Under $0.10","x":"cost","y":"quality","thresholds":{"cost":0.10}}
+  ],
+  "rows": [
+    {"id":"a","label":"A · medium","short":"A · med","group":"Baseline","status":"complete","values":{"cost":0.04,"quality":7.2,"seconds":12},"tags":["v2"],"note":"3/3 prompts; seven blind judges","links":[{"label":"Receipt","url":"https://example.com/receipt"}]},
+    {"id":"b","label":"B · low","group":"Climb","status":"partial","values":{"cost":0.02,"quality":null,"seconds":9},"note":"2/3 prompts; grading pending"}
+  ]
+}
+```
 
-- direction: min or max. scale: linear or log (log axes require strictly positive values; if data includes zero use linear). format: currency, percent (0–100), or number. Every metric specifies a unit.
-- status: complete, partial, estimated, failed, reference. Only complete rows are frontier-eligible. A complete row missing an objective is ineligible for that particular frontier, not assumed worst or zero.
-- Use null for unavailable measurements. Non-finite values are invalid. Rows outside the current x/y domain remain in the filtered table with an explicit not-plotted count, so they are not hidden.
-- note provides coverage, assumptions and caveats. links is optional evidence (HTTPS links or relative paths to artifacts beside the output); audio is optional URL for a real clip. Do not include secrets in JSON. Include comparison conditions and price basis in the description.
-- If pricing scenarios matter, expose separate cost metrics with explicit bases; do not recompute costs without usage receipts. Keep the same units and comparable test cohort across candidates.
+## Required fields
 
-    python3 scripts/render.py data.json /absolute/path/to/tradespace.html
+- **Top-level:** `title`, `description`, `source`, `metrics` (≥2), `defaults` (`x`, `y`, `objectives`), `rows` (≥1).
+- **Metric:** `id` (unique, non-reserved), `label`, `unit`, `direction` (`min` | `max`), `scale` (`linear` | `log`; log requires strictly positive values), `format` (`currency` | `percent` | `number`).
+- **Row:** `id` (unique), `label`, `group`, `status` (`complete` | `partial` | `estimated` | `failed` | `reference`), `values` (every metric ID present, `null` for unknowns; non-finite values are invalid), `note`.
+- **Eligibility:** Only `complete` rows with valid measurements for all selected objectives enter a frontier. Incomplete/estimated/reference rows stay visible and dimmed; excluded rows that dominate a 2D frontier point are explicitly labeled `excluded from frontier`.
 
-The source JSON is the durable record; add or replace rows by ID and re-render. Retain the original source receipts with the dataset.
+## Optional v2 fields (all backwards-compatible)
 
-The decision lens names the measured extremes of the filtered axes. Both the plotted pairwise front and selected-objective front use complete, comparable rows only. The table-only frontier views do not change either calculation. Comparison pins survive view/filter changes, flag filtered-out candidates, and show raw deltas from the first pin (percentage points for percent metrics); only complete rows can be highlighted as best. The chart preserves exact ties and exposes coincident alternatives in the inspector. Complete-only and fit-visible controls make dense plots easier to explore without changing the underlying data.
+- `method`: longer methodology, test conditions, and pricing assumptions shown behind **Method & source ▾**, keeping `description` crisp (≤160 chars).
+- `metric.primary` (`bool`): marks the 3–6 key metrics shown by default in the table, tooltips, and threshold list; remaining metrics stay one click away via **All metrics**.
+- `metric.short`, `metric.decimals` (`0..8`), `metric.description`: compact axis/table label, fixed table decimals, and column header tooltip.
+- `row.short`: concise plot callout label (≤28 chars) for rows with long full titles.
+- `row.tags` (`string[]`): searchable tags shown in the inspector.
+- `cohorts` (`[{id, label, note?, x?, y?, objectives?}]`), `defaults.cohort`, and `row.cohort`: single-select segmented cohort switcher so incompatible cohorts are never silently mixed. Rows without `cohort` appear in every cohort.
+- `groups` (`string[]`): fixes legend and color order (first 8 groups get distinct CVD-checked hues; 9–16 reuse hues with diamond markers).
+- `highlights` (`string[]`, ≤5 row IDs): prioritized for chart callouts.
+- `presets` (`[{id, label, x?, y?, objectives?, thresholds?, groups?, statuses?, cohort?, color?, size?}]`): populates the **Views** switcher.
+- `links` (`[{label, url}]`) and `audio` (`url`): HTTPS URLs or relative artifact paths beside the HTML output (never `javascript:` or `data:`). Never include secrets in JSON.
+
+## Rendering & URL state
+
+```bash
+python3 scripts/render.py data.json /absolute/path/to/tradespace.html
+```
+
+`render.py` prints non-fatal `warn:` lines to stderr for authoring issues (>8 groups in a cohort, labels >48 chars without `short`, >6 metrics with none marked `primary`, `description` >240 chars, `$K` unit on `number` format). The source JSON is the durable record: update rows by ID and re-render.
+
+Shareable URL parameters: `x`, `y`, `cohort`, `groups`, `statuses`, `thresholds`, `objectives`, `color`, `size`, `sort`, `asc`, `fit` (`1` | `frontier`), `table` (`all` | `pair` | `nd`), `cols` (`all`), `q` (search), `pins`, and `select` (opens a row directly in the inspector).

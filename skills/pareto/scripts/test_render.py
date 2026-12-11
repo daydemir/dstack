@@ -17,6 +17,7 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(json.loads(payload), data)
         self.assertNotIn("</script", payload.lower())
         self.assertNotIn("__TRADE_DATA__", html)
+        self.assertIn(f"<title>{data['title']}</title>", html)
 
     def test_invalid_data_fails_fast(self):
         for key, value in [("cost", 0), ("quality", True), ("quality", float("nan"))]:
@@ -39,6 +40,46 @@ class RenderTest(unittest.TestCase):
         data["rows"][0]["links"] = [{"label": "Evidence", "url": "javascript:alert(1)"}]
         with self.assertRaises(ValueError):
             render(data)
+
+    def test_v2_optional_fields_and_warnings(self):
+        data = copy.deepcopy(DATA)
+        data["method"] = "Detailed test conditions."
+        data["metrics"][0]["primary"] = True
+        data["metrics"][0]["short"] = "Cost"
+        data["metrics"][0]["decimals"] = 3
+        data["cohorts"] = [{"id": "c1", "label": "Cohort 1", "x": "cost", "y": "quality", "objectives": ["cost", "quality"]}]
+        data["defaults"]["cohort"] = "c1"
+        data["groups"] = ["Baseline", "Optimized"]
+        data["highlights"] = ["a", "b"]
+        data["presets"] = [{"id": "p1", "label": "Budget", "x": "cost", "y": "quality", "thresholds": {"cost": 0.1}}]
+        data["rows"][0]["cohort"] = "c1"
+        data["rows"][0]["short"] = "A · base"
+        data["rows"][0]["tags"] = ["fast"]
+        warnings = []
+        html = render(data, warnings=warnings)
+        self.assertEqual(warnings, [])
+        self.assertIn('"presets"', html)
+
+    def test_v2_invalid_optional_fields_fail_fast(self):
+        data = copy.deepcopy(DATA)
+        data["highlights"] = ["nonexistent"]
+        with self.assertRaises(ValueError):
+            render(data)
+
+        data2 = copy.deepcopy(DATA)
+        data2["cohorts"] = [{"id": "c1", "label": "C1"}]
+        data2["rows"][0]["cohort"] = "unknown"
+        with self.assertRaises(ValueError):
+            render(data2)
+
+    def test_hygiene_warnings_emitted(self):
+        data = copy.deepcopy(DATA)
+        data["description"] = "x" * 260
+        data["rows"][0]["label"] = "y" * 55
+        warnings = []
+        render(data, warnings=warnings)
+        self.assertTrue(any("description" in w for w in warnings))
+        self.assertTrue(any("label >48" in w for w in warnings))
 
 
 if __name__ == "__main__":

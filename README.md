@@ -44,9 +44,9 @@ here (`darma stack`). Their MIT notices, which also cover the adapted copies in
 
 ## TStack workflows
 
-All nine selected tstack workflows are installed from the fleet adaptations in
+All eight selected tstack workflows are installed from the fleet adaptations in
 `skills/`: `babysit-pr`, `council`, `file-pr`, `full-send`, `full-stop`,
-`leaving-pr-comments`, `modernize`, `sol-loop` and `takeover`. Darma delivers them
+`leaving-pr-comments`, `sol-loop` and `takeover`. Darma delivers them
 to opted-in coding profiles and the Hermes `dstack` category. Provenance and
 deliberate adaptations are recorded in `skills/VENDORED.md`.
 
@@ -55,15 +55,3 @@ Fleet authority and the requested delivery endpoint govern the workflows.
 selects enabled providers, reports its actual panel, and reserves Astra for an
 explicitly chosen wargamer, grandmaster or final reviewer.
 
-## PStack in T3 Code
-
-[`skills/poteto-mode/`](skills/poteto-mode/) is a separate entry point with a
-[T3/Codex adapter](skills/poteto-mode/references/t3.md). It reads the upstream
-package from darma's pinned checkout of the `pstack` source
-(`~/.darma/sources/pstack/pstack`), so existing installed versions of `how`,
-`tdd`, and other skills are left in place. The pstack leaves are reached by
-this mode; an account links them globally only by taking the `pstack` source.
-
-With its skills chosen, `darma sync` installs the entry point alongside the other
-shared skills. Invoke `$poteto-mode` with your task; it is explicit-only. Model-role
-configuration is optional and is created only when you ask for `setup-pstack`.

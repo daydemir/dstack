@@ -23,3 +23,9 @@ Pick the cheapest model whose intelligence and taste fit the task, then the firs
 | Luna 6 | 3.5 | 3 | 1.5 | Cheapest tasks. Efforts: max, xhigh, high, medium, low. |
 
 Neon and Hydrogen have provisional intelligence scores informed by [Artificial Analysis](https://artificialanalysis.ai/providers/google), Neon's raised on Deniz's word. Their taste and subscription cost scores are Deniz's ratings. Use Carbon for a second opinion on web design or when prior runs show it suits the workload. Use Argon when prior runs favor it on that workload.
+
+## Council & consult panels
+
+- **Standard council (2+ independent providers):** pick models from the table above to fit what needs judging (e.g. Opus 5.5 + Astra 6.2 or Sol 6.2 / Gemini 4 Neon; add Muse Wonder Full or Grok 4.7 to diversify).
+- **FAN panel (`FAN council` / `FAN consult`):** Fable 5.2 (Anthropic), Astra 6.2 (OpenAI), and Gemini 4 Neon (Google) in three independent contexts. Report which member is unavailable and why if any cannot run.
+- **Default consult:** fresh Opus 5.5 (`high`) or Gemini 4 Neon (`medium`).

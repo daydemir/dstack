@@ -1,6 +1,6 @@
 ---
 name: climb
-description: "when user asks for a hill climb or climb, or if the user asks to do work towards some kind of measurable goal"
+description: Run an iterative, scored hill climb when the user asks for a climb, hill climb, or repeated scored optimization loop toward a target.
 ---
 
 Improve what the user actually cares about through repeated, scored experiments.
@@ -9,8 +9,9 @@ Improve what the user actually cares about through repeated, scored experiments.
 
 Work out the value behind the user's goal and pick the measure closest to it.
 Use a real outcome or other quantifiable metric wherever one exists. When quality
-cannot be quantified, use a blind AI council: judges from diverse model families,
-one fixed scoring prompt, and anonymized candidates in varied order.
+cannot be quantified, use a blind AI council (`council` + `choosing-models`):
+judges from diverse model families, one fixed scoring prompt, and anonymized
+candidates in varied order.
 
 Keep the measure out of the candidates' reach.
 

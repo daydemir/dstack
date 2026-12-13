@@ -26,3 +26,19 @@ assert.notEqual(vm.runInContext('fmt("availability",99.99999999)',context),'100%
 assert.equal(vm.runInContext('fmt("quality",5.9167,false,false)',context),'5.9167');
 assert.equal(vm.runInContext('fmt("quality",5.472212345678,false,false)',context),'5.472212345678');
 console.log('PASS: pairwise and N-objective fronts, mixed directions, ties, incomplete/missing eligibility, thresholds');
+
+context.axes = data.defaults;
+context.bounds = {x:{contains:v=>v<=0.1},y:{contains:v=>v>=5}};
+const selection = '[D.rows[2],D.rows[1],D.rows[5],D.rows[0]]';
+assert.deepEqual(run(`rowsInView(${selection},axes,bounds).map(r=>r.id)`), ['c','b']);
+assert.deepEqual(run(`rowsInView(${selection},axes,null).map(r=>r.id)`), ['c','b','f','a']);
+assert.deepEqual(run('copyText([D.rows[1],D.rows[5]],["quality","cost"],"trial")').split('\n'), [
+  data.title+' · trial',
+  'ID\tOption\tGroup\tStatus\tQuality (/10, max)\tCost (USD/task, min)',
+  'b\tB · optimized\tOptimized\tcomplete\t8\t0.08',
+  'f\tF · pending\tOptimized\tpartial\tnull\t0.005'
+]);
+context.unusualIds = ['a\tb', 'a b', 'a\\tb', 'a\nb'];
+const copied = run('copyText(unusualIds.map(id=>({...D.rows[0],id})),["cost"],"")');
+assert.deepEqual(copied.split('\n').slice(2).map(row=>row.split('\t')[0]), ['a\\tb', 'a b', 'a\\\\tb', 'a\\nb']);
+console.log('PASS: copy respects zoom, table order, column selection and missing values');

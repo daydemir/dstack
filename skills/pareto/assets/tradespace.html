@@ -148,6 +148,8 @@ html[data-embed="1"] .seg{background:transparent}
 .search-clear[hidden]{display:none}
 .tb-btn-badge{font:600 10px/1 var(--ts-mono);padding:2px 5px;border-radius:4px;background:color-mix(in oklab,var(--ts-sel) 14%,transparent);color:var(--ts-sel)}
 .tb-groups-btn{display:none}
+#copy-label{min-width:6em}
+#copy-manual textarea{display:block;width:100%;margin:6px 0 10px;font:12px/1.4 var(--ts-mono)}
 
 /* Active constraint chips */
 .active-filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
@@ -548,6 +550,9 @@ svg.group-hover .pt.is-ghover{opacity:1}
         </div>
       </div>
       <button type="button" id="complete-only" aria-pressed="false">Complete only</button>
+      <button type="button" id="copy-visible" disabled title="Copy filtered table rows in order, limited to the current zoom">
+        <span id="copy-label" aria-live="polite">Copy visible</span> <span id="copy-count" class="tb-btn-badge"></span>
+      </button>
     </div>
 
     <div class="popover" id="pop-groups" hidden>
@@ -564,6 +569,11 @@ svg.group-hover .pt.is-ghover{opacity:1}
     </div>
   </div>
 
+  <div id="copy-manual" hidden>
+    <label>Clipboard unavailable. Copy the selected rows manually.
+      <textarea id="copy-text" rows="4" readonly></textarea>
+    </label>
+  </div>
   <div class="active-filters" id="active-filters" aria-label="Active constraints"></div>
 
   <div class="workspace">
@@ -706,6 +716,21 @@ function passes(row, state) {
     state.groups.has(row.group) && state.statuses.has(row.status) &&
     Object.entries(state.thresholds).every(([k, t]) => num(row, k) !== null &&
       (M[k].direction === 'max' ? num(row, k) >= t : num(row, k) <= t));
+}
+function rowsInView(rows, {x, y}, scales) {
+  if (!scales) return rows;
+  return rows.filter(r => valid(r, x) && valid(r, y) &&
+    scales.x.contains(num(r, x)) && scales.y.contains(num(r, y)));
+}
+function copyText(rows, keys, cohort) {
+  const cell = v => String(v).replaceAll('\\', '\\\\').replaceAll('\t', '\\t').replaceAll('\r', '\\r').replaceAll('\n', '\\n');
+  const line = cells => cells.map(cell).join('\t');
+  const headers = keys.map(k => `${M[k].label} (${M[k].unit}, ${M[k].direction})`);
+  return [
+    line([cohort ? D.title + ' · ' + cohort : D.title]),
+    line(['ID', 'Option', 'Group', 'Status', ...headers]),
+    ...rows.map(r => line([r.id, r.label, r.group, r.status, ...keys.map(k => num(r, k))]))
+  ].join('\n');
 }
 const state = {
   cohort: D.cohorts?.length ? (D.defaults.cohort || D.cohorts[0].id) : '',
@@ -1183,7 +1208,7 @@ function initHeaderAndStatic() {
     b.addEventListener('click', () => {
       state.fitMode = b.dataset.fit;
       state.zoom = null;
-      schedule(['controls', 'plot']);
+      schedule(['controls', 'plot', 'table']);
     });
   }
 
@@ -1251,7 +1276,7 @@ function initHeaderAndStatic() {
   $('btn-reset').addEventListener('click', resetAll);
   $('empty-reset').addEventListener('click', resetAll);
 
-  $('btn-zoom-reset').addEventListener('click', () => { state.zoom = null; schedule(['controls', 'plot']); });
+  $('btn-zoom-reset').addEventListener('click', () => { state.zoom = null; schedule(['controls', 'plot', 'table']); });
 
   // Table views & all-cols
   for (const mode of ['all', 'pair', 'nd']) {
@@ -1996,7 +2021,7 @@ chart.addEventListener('pointerup', e => {
         x: [curScales.x.fromPx(sx), curScales.x.fromPx(px)],
         y: [curScales.y.fromPx(sy), curScales.y.fromPx(py)]
       };
-      schedule(['controls', 'plot']);
+      schedule(['controls', 'plot', 'table']);
       return;
     }
   }
@@ -2007,7 +2032,7 @@ chart.addEventListener('pointerup', e => {
 });
 
 chart.addEventListener('dblclick', () => {
-  if (state.zoom) { state.zoom = null; schedule(['controls', 'plot']); }
+  if (state.zoom) { state.zoom = null; schedule(['controls', 'plot', 'table']); }
 });
 
 chart.setAttribute('tabindex', '0');
@@ -2374,6 +2399,28 @@ function paintCompare() {
 }
 
 // Table
+function updateCopyButton(sorted, keys) {
+  const zoomed = state.zoom || (state.fitMode === 'frontier' && front2Ordered.length);
+  const rows = rowsInView(sorted, state, zoomed ? curScales : null);
+  const button = $('copy-visible');
+  button.disabled = !rows.length;
+  $('copy-count').textContent = rows.length;
+  $('copy-manual').hidden = true;
+  $('copy-label').textContent = 'Copy visible';
+  button.onclick = async () => {
+    const text = copyText(rows, keys, state.cohort);
+    try {
+      await navigator.clipboard.writeText(text);
+      $('copy-label').textContent = 'Copied';
+      setTimeout(() => { $('copy-label').textContent = 'Copy visible'; }, 1800);
+    } catch {
+      $('copy-manual').hidden = false;
+      $('copy-text').value = text;
+      $('copy-text').select();
+    }
+  };
+}
+
 function paintTable() {
   const pList = primaryIds();
   const extraIds = D.metrics.map(m => m.id).filter(id => !pList.includes(id));
@@ -2427,6 +2474,8 @@ function paintTable() {
     const diff = typeof av === 'number' ? av - bv : String(av).localeCompare(bv);
     return state.ascending ? diff : -diff;
   });
+
+  updateCopyButton(sorted, state.allColumns ? orderedIds : pList);
 
   // Objective ranges for subtle 2px meter bars
   const objDomains = Object.create(null);

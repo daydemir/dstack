@@ -44,9 +44,8 @@ here (`darma stack`). Their MIT notices, which also cover the adapted copies in
 
 ## TStack workflows
 
-All eight selected tstack workflows are installed from the fleet adaptations in
-`skills/`: `babysit-pr`, `council`, `file-pr`, `full-send`, `full-stop`,
-`leaving-pr-comments`, `sol-loop` and `takeover`. Darma delivers them
+The fleet adaptations in `skills/` include `babysit-pr`, `council`, `file-pr`,
+`full-send`, `full-stop`, `leaving-pr-comments` and `takeover`. Darma delivers them
 to opted-in coding profiles and the Hermes `dstack` category. Provenance and
 deliberate adaptations are recorded in `skills/VENDORED.md`.
 

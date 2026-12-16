@@ -37,6 +37,5 @@ entry points live only under `skills/`; Darma installs those names once.
 | `full-send` | Fleet/task authority stays intact; no permission/review bypass; plan review first when the fleet map requires it; verify merge and retire its task worktree. |
 | `full-stop` | Explicit-only metadata and workflow request; emphasis never activates it; preserves fleet boundaries and the unmerged endpoint. |
 | `leaving-pr-comments` | Upstream attribution and comment scope. |
-| `sol-loop` | Enabled Sol selection, capability discovery once per thread, fresh independent rechecks; briefs carry the user's request verbatim and treat missing context as a finding. |
 | `takeover` | Upstream ownership and contributor-credit preservation. |
 

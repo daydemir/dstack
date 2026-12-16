@@ -38,18 +38,18 @@ reviewer. Follow any model required by the workflow for that step.
    that could. If you are on the default branch, create a branch first. If
    the change needs the fleet's plan review, get it before writing code.
 2. **Prove it.** Get proof for every change you made. See "Proof".
-3. **Get feedback.** Use the `sol-loop` skill to verify changes.
-4. **File the PR** with the `file-pr` skill. Rebase onto the latest default
+   Decide whether an independent review would catch gaps in your checks.
+3. **File the PR** with the `file-pr` skill. Rebase onto the latest default
    branch first. Add one short line to the description that says how you proved
    the change.
-5. **Babysit the PR** with the `babysit-pr` skill. Fix real findings and CI
+4. **Babysit the PR** with the `babysit-pr` skill. Fix real findings and CI
    failures. Get proof for each fix before you push it.
-6. **Merge** when the merge gate passes.
-7. **Retire the task worktree** through T3 or plain Git after verifying the
+5. **Merge** when the merge gate passes.
+6. **Retire the task worktree** through T3 or plain Git after verifying the
    default branch, then **report** in your final message: the PR link, the merge commit, your proof,
    and each decision you made for the user.
 
-Stay active from step 1 to step 7. If you end your turn while checks or bots are
+Stay active through retirement. If you end your turn while checks or bots are
 pending, the work stops, because nobody will prompt you again. Wait with the
 watcher from `babysit-pr`, so something wakes you when the PR changes. In T3
 Code that is `watch_pull_request`. If you stop before the merge, call

@@ -9,14 +9,16 @@ Improve what the user actually cares about through repeated, scored experiments.
 
 Work out the value behind the user's goal and pick the measure closest to it.
 Use a real outcome or other quantifiable metric wherever one exists. When quality
-cannot be quantified, use a blind AI council (`council` + `choosing-models`):
-judges from diverse model families, one fixed scoring prompt, and anonymized
-candidates in varied order.
+cannot be quantified objectively or with metrics, first research and profile the
+target stakeholders, then use a blind AI council (`council` + `choosing-models`):
+judges from diverse model families, one fixed scoring prompt representing those
+stakeholders, and anonymized candidates in varied order.
 
 Keep the measure out of the candidates' reach.
 
 Present this to the user and wait for their approval before climbing:
 
+- **Stakeholders:** if subjective, the researched profiles you are optimizing for.
 - **Measure:** the number and exactly how it is calculated, or the council score
   and the exact prompt the judges receive.
 - **Goal:** the score to hit.
@@ -29,6 +31,11 @@ the same conditions as the current best, keep it if it wins, and restore the bes
 if it does not. Log every attempt, including failures, so a fresh agent can
 resume: hypothesis, change, score, and decision. A broken or changed measure
 produces no score.
+
+Periodically run a cheap, smart, fresh watcher (`choosing-models`) over the goal,
+stakeholders, and current best to catch drift or metric gaming—re-ground the next
+hypothesis if it flags drift, or stop and report if the measure itself no longer
+tracks what matters.
 
 Stop when the goal is hit, progress levels off, or the budget runs out. Confirm
 the best candidate with a fresh measurement before calling it a win.

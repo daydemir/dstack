@@ -22,7 +22,9 @@ Present this to the user and wait for their approval before climbing:
 - **Measure:** the number and exactly how it is calculated, or the council score
   and the exact prompt the judges receive.
 - **Goal:** the score to hit.
-- **Council models:** if using a council, ask the user which models should judge.
+- **Council models:** if using a council, propose a fast diverse-provider
+  screening panel for routine rounds and reserve heavy models (such as Fable
+  and Astra) for genuine splits and final verification (`choosing-models`).
 
 ## Climb unattended
 
@@ -31,6 +33,10 @@ the same conditions as the current best, keep it if it wins, and restore the bes
 if it does not. Log every attempt, including failures, so a fresh agent can
 resume: hypothesis, change, score, and decision. A broken or changed measure
 produces no score.
+
+For AI-judged climbs, iterate on the fast screening panel and invoke heavy
+models only on genuine splits or to verify the converged winner (plus at most
+one recheck if they catch a real flaw).
 
 Periodically run a cheap, smart, fresh watcher (`choosing-models`) over the goal,
 stakeholders, and current best to catch drift or metric gaming—re-ground the next

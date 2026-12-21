@@ -4,6 +4,7 @@
 import argparse
 import json
 import os
+import socket
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -75,13 +76,23 @@ def read(path, instance, now):
         return {"status": "unreadable"}
 
 
+def report_for(home, host, now):
+    # Rise's default Codex instance owns the Suelio plan. Its old named
+    # instance is disabled. Never guess which account an alias uses elsewhere.
+    sources = {key: key for key in INSTANCES}
+    if host == "rolly-rise" and home == Path.home() / ".t3":
+        sources["codex-suelio"] = "codex"
+    return {key: read(home / "caches" / (source + ".json"), source, now)
+            for key, source in sources.items()}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     home = Path(os.environ.get("T3CODE_HOME") or Path.home() / ".t3")
     now = datetime.now(timezone.utc)
-    report = {key: read(home / "caches" / (key + ".json"), key, now) for key in INSTANCES}
+    report = report_for(home, socket.gethostname().split(".")[0], now)
     if args.json:
         print(json.dumps(report))
         return

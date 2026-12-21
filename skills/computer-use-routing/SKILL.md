@@ -48,6 +48,12 @@ field immediately before each paste. Use `clipboard paste` with the local
 clipboard procedure below. Suppress page output during entry and verify
 success from a signed-in page. Never put credentials in arguments or scripts.
 
+For an authorized sign-in, Ardia can click a visible reCAPTCHA checkbox.
+Use `frame 'iframe[title="reCAPTCHA"]'` and `snapshot -i --full` to find
+“I’m not a robot”. If unchecked, click its current ref once. Confirm
+`checked=true`, return with `frame main`, then submit and verify the login.
+If a puzzle appears or verification fails, leave the tab open for the user.
+
 ## 3. Run unattended
 
 Finish without a person at the screen:

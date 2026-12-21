@@ -13,7 +13,7 @@ python3 ~/.darma/sources/dstack/skills/usage-limits/scripts/usage.py
 
 Add `--json` for a subagent or script. In a checkout, run `scripts/usage.py` with Python 3 from this skill directory. It reads T3's cached provider bars (`T3CODE_HOME`, normally `~/.t3`) for the fleet's named Personal and Suelio instances, Antigravity, Muse and Grok. No model turn or login required.
 
-Report **percent left**, reset time in UTC and observation time. A missing, failed, expired or stale reading means unknown. The reader withholds percentages after 15 minutes. Never add the same subscription across computers or count a default provider alias again.
+Report **percent left**, reset time in UTC and observation time. A missing, failed, expired or stale reading means unknown. The reader withholds percentages after 15 minutes. Rise's default profile reads Codex Suelio from `codex` and keeps the `codex-suelio` report key. Never add the same subscription across computers or count a default provider alias again.
 
 - Claude's overall weekly limit and any model limit both apply. Check Fable separately. Antigravity's partner pool is independent of direct Claude. Neon and Helium share Gemini's pool.
 - For a current check in T3, use `orchestrator_capabilities` with `refresh: true` once if that server supports it, then read again. Verify timestamps and check provider availability separately before delegating.

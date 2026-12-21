@@ -12,7 +12,7 @@ Harness memory is off; darma sets that. Put each durable rule in the single AGEN
 
 End a turn only on work whose end wakes you. Start a build, test run or Sunny job that outlives your turn as `darma run --wake [--slot] -- CMD`; its exit, pass or fail, messages your thread. In Claude Code, a background Bash with `t3_background_wait` also works. Hand work you will wait on to a `delegate_task` child, whose completion wakes you. A top-level thread wakes you only when its prompt tells it to `t3_thread_send` you its result. Wait in the foreground for everything else. As a delegated child, always wait in the foreground, because your parent is waiting on your final answer.
 
-Before choosing a subagent's or delegate's model or effort, read `choosing-models` (sole home for model-choice guidance). Browser or desktop UI work: open `computer-use-routing/SKILL.md` directly under your installed skills directory, following its symlink, for target, session and tool selection.
+Before choosing a subagent's or delegate's model or effort, read `choosing-models` (sole home for model-choice guidance). For browser, login or desktop tasks, open `computer-use-routing/SKILL.md` under your installed skills directory first. Use Ardia CLI for websites and logins, even when the user says “try computer use”. Use native computer use or `darma cu` for desktop apps.
 
 ## Coding principles
 

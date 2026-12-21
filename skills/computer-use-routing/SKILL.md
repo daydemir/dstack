@@ -1,58 +1,39 @@
 ---
 name: computer-use-routing
-description: Use first for browser or desktop UI tasks on fleet Macs, including remote machines and signing in, before backend-specific skills; choose the machine and use the Ardia CLI for browser work where enabled.
+description: Use first for computer use, web use, browser logins and desktop tasks. Choose the target machine, then Ardia CLI for websites or native tools for apps.
 ---
 
-# Computer-use routing
+# Computer use
+
+Route by what the user wants to operate, even when they just say “try computer use”.
+
+- **Website, sign-in, forms or browser tabs:** use `ardia browse` on the target Mac. This includes authenticated work and checking an existing login.
+- **Native app or desktop:** use the Mac's native computer-use tool (§4).
+- **Public lookup:** use search or fetch. Prefer a dedicated connector or CLI when it performs the exact operation and the user didn't request a browser.
+
+Honor a named browser, a required harness route or a task that needs an isolated preview. A preview cannot verify a user's signed-in session.
 
 ## 1. Where
 
-Resolve a named machine with `darma hosts <nickname>`; otherwise use the current
-machine (`darma whoami`). Deniz's MacBook Pro is the laptop he works on: drive its screen only when he names it for the task, never to search for a signed-in profile. Look on the agent Macs, and when the session you need exists only there, ask him. “Rolly's browser” means Rolly's GUI session, not a
-preview tab on this computer. Use the printed SSH login; never guess it.
+Resolve a named machine with `darma hosts <nickname>`. Otherwise use the current Mac (`darma whoami`). From headless Rise, use the project's authorized Mac, such as Rolly's mini for MIX. Keep each account on its authorized machine. Use Deniz's MacBook Pro only when he names it, never to look for a login.
 
-For an agent on another Mac, prefer its allowed T3 linked environment so its
-native tools operate there. Honor read-only links and existing access scopes.
-Run commands over the printed SSH route on the Mac that holds the login.
-Keep the profile, cookies and credentials on that machine.
+For a remote agent prefer the allowed T3 linked environment. For commands use the SSH login printed by `darma hosts`. Run Ardia and 1Password there. Never transfer profiles, cookies or credentials. Respect access scopes.
 
-## 2. What
+## 2. Websites
 
-| Operation | Route on the resolved machine |
-|---|---|
-| Read public information without a requested browser interaction | Fetch/search or a purpose-built connector; no browser needed. |
-| Browser interaction on a Mac with Ardia control enabled | Use the Ardia CLI below before GUI automation. Honor a requested browser, existing target session or required harness route. |
-| A task that needs an isolated session | The harness's supported browser/preview tool. |
-| Use a signed-in session, sign in, or open a requested real browser window | A visible browser in that Mac's GUI session, preserving the requested/existing browser. A preview or isolated tab does not satisfy this. |
-| Operate a native app | Native computer use for that Mac. |
+Check `~/.local/bin/ardia --version` on the target. Use `ardia skills get` for the installed CLI's commands, even if the vendor skill isn't listed. The app must be running in the target user's desktop (`open -g -a Ardia`). If unavailable, report the missing prerequisite. Respect disabled control and leave consent to the user.
 
-### Ardia
-
-Use the installed `ardia` skill on the target Mac. The Command Line plugin
-or the official standalone CLI provides it. SSH shells may need
-`~/.local/bin/ardia`. Check `ardia --version` and `ardia skills status`.
-The app must be running (`open -g -a Ardia`). Respect disabled control and
-leave consent to the user. To verify a new setup, expect Example Domain from
+Use a unique session per task. Sessions share profile logins but separate tabs. To test setup, expect Example Domain from this temporary tab.
 
 ```sh
-ardia browse --session "check-$$" script --close -e "return await withTab('https://example.com', p => p.title())"
+~/.local/bin/ardia browse --session "check-$$" script --close -e "return await withTab('https://example.com', p => p.title())"
 ```
 
-Give each concurrent task its own `--session` name, including in the same
-working folder. Sessions separate tabs but share profile logins. Close only
-your session with `ardia browse --session NAME close`.
+For an authorized sign-in, follow these steps.
 
-Serialize sign-ins on the Mac. Show the task tab with `tab ID --show`,
-wait for `document.hasFocus()`, and verify the HTTPS origin and focused
-field immediately before each paste. Use `clipboard paste` with the local
-clipboard procedure below. Suppress page output during entry and verify
-success from a signed-in page. Never put credentials in arguments or scripts.
-
-For an authorized sign-in, Ardia can click a visible reCAPTCHA checkbox.
-Use `frame 'iframe[title="reCAPTCHA"]'` and `snapshot -i --full` to find
-“I’m not a robot”. If unchecked, click its current ref once. Confirm
-`checked=true`, return with `frame main`, then submit and verify the login.
-If a puzzle appears or verification fails, leave the tab open for the user.
+1. Open the requested site and check the signed-in identity first. If needed, use §3 with the matching local 1Password item. Serialize sign-ins. Show the task tab with `tab ID --show`, wait for `document.hasFocus()` and verify the HTTPS origin and focused field before each `clipboard paste`. Suppress output during entry.
+2. Inspect `snapshot -i --full` for a visible verification checkbox. If reCAPTCHA is inside a frame, select it with `frame 'iframe[title="reCAPTCHA"]'` and snapshot again. Click an unchecked box once by its current ref. Check for `checked=true` or successful navigation. Return with `frame main` if needed. If a puzzle appears or the check fails, leave the tab for the user.
+3. Verify the intended account in a fresh tab. Close only your task's tabs with `ardia browse --session NAME close`. Preserve tabs needed for handoff.
 
 ## 3. Run unattended
 
@@ -80,25 +61,14 @@ Finish without a person at the screen:
   him at once with `darma msg`, saying exactly what to do and where, rather than
   leaving it for a check-in.
 
-## 4. Which tool
+## 4. Native apps
 
-Inspect this session's actual tools (including `ToolSearch` where provided),
-then read their first-use documentation. A model name or a parent's tool list
-does not establish availability in this agent.
+Check the actual tools on the target Mac. Codex can use its native
+computer-use plugin and Claude can discover its desktop tool with
+`ToolSearch`. Follow the tool's first-use instructions. When an operation
+moves to a website, switch to §2.
 
-- **Codex:** `mcp__cua_repl.js` / `js_reset` expose the documented `cua` app and
-  browser APIs. Use native control directly when available for the target Mac.
-- **Claude:** use `ToolSearch` for enabled `computer-use` desktop or
-  `claude-in-chrome` browser MCP tools, then use the returned definitions.
-  A headless CLI may expose neither; do not invent a tool or enable permissions.
-- **T3 browser:** `preview_status`, then existing-tab tools or `preview_open`
-  when browser work is requested and an isolated preview fits. It is not a
-  window on the target Mac's desktop.
-- **Public reads:** Codex `web__run`, Claude `WebFetch`/`WebSearch`, or Hermes's
-  available web extraction/search tools. A dedicated API/CLI wins when it
-  provides the exact requested operation.
-
-## 5. No native tool for the required GUI operation
+## 5. Native apps without a direct desktop tool
 
 Use darma's bounded fallback on the **target Mac**:
 
@@ -127,7 +97,3 @@ section 3; 4 needs a human, with the reason after `cu: needs a human:` on stderr
 in section 3. A pipe, window or AppleEvent failure alone is not a permission
 diagnosis. Verify the actual window/result from the worker's report. Preserve
 existing windows; close only your disposable tabs.
-
-Claude's tool discovery: [computer use](https://code.claude.com/docs/en/computer-use),
-[Chrome](https://code.claude.com/docs/en/chrome). Session tool documentation governs
-the actual API.

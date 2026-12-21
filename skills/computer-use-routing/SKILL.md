@@ -1,6 +1,6 @@
 ---
 name: computer-use-routing
-description: Use first for browser or desktop UI tasks on fleet Macs, including remote machines and signing in, before backend-specific skills; choose the machine, native tool or shared fallback.
+description: Use first for browser or desktop UI tasks on fleet Macs, including remote machines and signing in, before backend-specific skills; choose the machine and use the Ardia CLI for browser work where enabled.
 ---
 
 # Computer-use routing
@@ -13,20 +13,40 @@ preview tab on this computer. Use the printed SSH login; never guess it.
 
 For an agent on another Mac, prefer its allowed T3 linked environment so its
 native tools operate there. Honor read-only links and existing access scopes.
-For an authorized command, use the printed SSH route. If T3 cannot launch an
-agent, say so: SSH can open an app/URL in that login's GUI session, for example
-`ssh rolly@rollys-mac-mini "open -a 'Google Chrome' 'https://analytics.google.com/'"`.
-Opening a window does not give this agent control of the remote screen; further
-interaction needs tools on that Mac or the bounded remote fallback below.
+Run commands over the printed SSH route on the Mac that holds the login.
+Keep the profile, cookies and credentials on that machine.
 
 ## 2. What
 
 | Operation | Route on the resolved machine |
 |---|---|
 | Read public information without a requested browser interaction | Fetch/search or a purpose-built connector; no browser needed. |
-| Click through a site where an isolated session is sufficient | The harness's supported browser/preview tool. |
+| Browser interaction on a Mac with Ardia control enabled | Use the Ardia CLI below before GUI automation. Honor a requested browser, existing target session or required harness route. |
+| A task that needs an isolated session | The harness's supported browser/preview tool. |
 | Use a signed-in session, sign in, or open a requested real browser window | A visible browser in that Mac's GUI session, preserving the requested/existing browser. A preview or isolated tab does not satisfy this. |
 | Operate a native app | Native computer use for that Mac. |
+
+### Ardia
+
+Use the installed `ardia` skill on the target Mac. The Command Line plugin
+or the official standalone CLI provides it. SSH shells may need
+`~/.local/bin/ardia`. Check `ardia --version` and `ardia skills status`.
+The app must be running (`open -g -a Ardia`). Respect disabled control and
+leave consent to the user. To verify a new setup, expect Example Domain from
+
+```sh
+ardia browse --session "check-$$" script --close -e "return await withTab('https://example.com', p => p.title())"
+```
+
+Give each concurrent task its own `--session` name, including in the same
+working folder. Sessions separate tabs but share profile logins. Close only
+your session with `ardia browse --session NAME close`.
+
+Serialize sign-ins on the Mac. Show the task tab with `tab ID --show`,
+wait for `document.hasFocus()`, and verify the HTTPS origin and focused
+field immediately before each paste. Use `clipboard paste` with the local
+clipboard procedure below. Suppress page output during entry and verify
+success from a signed-in page. Never put credentials in arguments or scripts.
 
 ## 3. Run unattended
 

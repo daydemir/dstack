@@ -16,6 +16,16 @@ Add `--json` for a subagent or script. In a checkout, run `scripts/usage.py` wit
 Report **percent left**, reset time in UTC and observation time. A missing, failed, expired or stale reading means unknown. The reader withholds percentages after 15 minutes. Never add the same subscription across computers or count a default provider alias again.
 
 - Claude's overall weekly limit and any model limit both apply. Check Fable separately. Antigravity's partner pool is independent of direct Claude. Neon and Helium share Gemini's pool.
-- For a current check in T3, request a provider refresh once with `orchestrator_capabilities` and `refresh: true`, then read again. A refresh can leave some timestamps unchanged. Check provider availability separately before delegating. If the local profile is idle, use the same command over an authorized SSH connection on an active fleet host for the **same account**. Identify the source. Never move credentials.
+- For a current check in T3, use `orchestrator_capabilities` with `refresh: true` once if that server supports it, then read again. Verify timestamps and check provider availability separately before delegating.
 - For a direct Muse or Grok check, use `MUSE_NO_AUTO_UPDATE=1 muse usage --json` or `grok usage --json`. Muse can return `server_sent_no_usage`. On Grok's shell route, open its terminal UI and run `/usage` in a fresh session, then exit. The weekly gauge shows **used**. Convert the host’s local reset time to UTC. Don't send a model prompt to obtain a reading. Report an unavailable meter explicitly.
 - For pacing, subtract the requested reserve in percentage points from the remaining weekly percentage, floor at zero and divide by days until reset. With under a day left, use the remaining amount above reserve as the total until reset. Share that pace across all workers. Respect shorter windows and model limits too. Recheck after a batch. API-billed work like DeepSeek has a separate dollar budget.
+
+## Shared fleet accounts
+
+For the shared Personal and Suelio plans from a machine with an idle or missing local profile, read the same accounts on an active host. Rolly’s named accounts live in the `deniz` T3 profile. Use this command with existing SSH access.
+
+```sh
+ssh -o BatchMode=yes -o ConnectTimeout=5 rolly@rollys-mac-mini 'T3CODE_HOME="$HOME/.t3-deniz" /usr/bin/python3 ~/.darma/sources/dstack/skills/usage-limits/scripts/usage.py'
+```
+
+Identify the host and profile when reporting. On Rolly itself run the quoted command locally. Never move credentials or substitute another account’s quota.

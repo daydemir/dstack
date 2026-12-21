@@ -44,7 +44,16 @@ Finish without a person at the screen:
   through the clipboard so it never reaches your context or logs: `op item get ID
   --vault VAULT --fields password --reveal | pbcopy` (or `--otp`), paste it into
   the field, then `pbcopy < /dev/null`. Never print a secret or type it out.
-  A login the service account can't see is Deniz's to add to its vaults.
+- **Missing login or code:** check the fleet credential inventory by name
+  per darma-fleet's README. When only Deniz can supply it, open a private
+  T3 `request_secret` card on the Mac running Ardia with `delivery: "file"`.
+  Name the site and Mac, request only missing fields, and ask for an OTP
+  only when the page is ready. Use `url` for a sign-in link. Feed the file
+  directly to `pbcopy` via stdin. Clear the clipboard and remove the file
+  even on failure. Never retain a code or put secrets in chat, Slack or argv.
+  If the tool isn't available, return `NEEDS_HUMAN` with the site and
+  missing field names to the target's T3 agent. Never forward a secret
+  between machines without Deniz's explicit approval.
 - **Restart what you automate** (the browser or app) when it stops responding;
   session restore keeps its windows.
 - **Raise no dialogs.** A command that can prompt for a password or consent on
@@ -55,7 +64,7 @@ Finish without a person at the screen:
 - **Retry by state, not blindly.** Before rerunning screen work, check what the
   last run already did and do only what's unfinished, so a purchase or submit
   never happens twice.
-- **When something needs Deniz** (what no agent can do, such as a macOS
+- **For other actions that need Deniz** (what no agent can do, such as a macOS
   permission grant, a passkey or device the fleet doesn't hold, or a check you
   couldn't pass after trying; or what his boundaries reserve to him), message
   him at once with `darma msg`, saying exactly what to do and where, rather than

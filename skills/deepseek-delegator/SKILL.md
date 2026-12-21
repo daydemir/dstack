@@ -7,7 +7,7 @@ description: Hand simple, bounded code work to DeepSeek through T3 while Opus or
 
 Opus or Neon plans, orchestrates and reviews; DeepSeek writes simple, bounded code (third tier after Opus and Neon per `choosing-models`). You never edit files yourself: your own tools are `delegate_task`, reading files, `git diff` / `git status`, and running the repo's tests. Skip `orchestrator_capabilities`: the target is known.
 
-DeepSeek target: `{providerInstanceId: "opencode", model: "deploy/deepseek-ai/deepseek-v4.1-flash-1017", options: {variant: "high"}}`, `mode: "wait"`, `timeoutMs: 3600000`. Each call starts with no memory, so every brief carries the repo path, everything it needs, and the rule to read and write only inside that repo.
+DeepSeek target: `{providerInstanceId: "opencode", model: "deploy/deepseek-ai/deepseek-v4.1-flash-1214", options: {variant: "high"}}`, `mode: "wait"`, `timeoutMs: 45000`. Each call starts with no memory, so every brief carries the repo path, everything it needs, and the rule to read and write only inside that repo.
 
 1. Research: one call with the task verbatim. It reads the code and replies in at most 80 lines: relevant files and symbols, how the current code works, how to run the tests, constraints, open questions. No edits.
 2. Plan: decide the design yourself: what changes where, interfaces, edge cases, tests. Short and concrete.

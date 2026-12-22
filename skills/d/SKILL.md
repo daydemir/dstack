@@ -1,12 +1,10 @@
 ---
 name: d
-description: Show suggested prose edits as commentable word-level Markdown diffs in T3. Use when proposing wording changes for Deniz to review.
+description: Show proposed prose edits in T3 with compact HTML word diffs and numbered Markdown titles Deniz can quote and comment on.
 ---
 
-Compare against the current wording. Give each change a stable number and short label. Show the sentence once in chat, keeping shared words plain. Use ~~strikethrough~~ only for removed words and **bold** only for additions. Put each replacement immediately after its deletion.
+Give each edit a stable number and a short, specific title in ordinary Markdown in the chat reply, for example **11 · First product hires**. Keep the decision or question beside it in Markdown. T3 cannot cite text inside rendered HTML. Never put the only label or review prompt inside the preview.
 
-> Mentored two ~~product managers~~ **PMs** and three designers.
+For the diff, show the smallest useful HTML snippet per edit, keyed to the same number. Group snippets tightly in one preview. Use neutral text for shared words, bold red strikethrough for deletions and bold green for additions. Show only the changed phrase with enough context to locate it. Use two short lines if replacements are hard to read inline. Avoid whole-line coloring unless the entire line changed. Skip cards, legends, repeated headings and unchanged paragraphs.
 
-Mark the smallest readable spans. Mark a whole sentence only if entirely added or removed. For a substantial rewrite, use separate before and after lines if clearer, still marking only changed words. Use ordinary Markdown that Deniz can quote and comment on in T3. Avoid code fences, color markers, HTML and rendered previews.
-
-Check that skipping additions recovers the original and skipping deletions gives the proposal. Keep notes outside the edit. Preserve approvals and numbering across rounds. Distinguish pending proposals from applied changes and show only open edits unless asked.
+Use the latest reviewed wording as the baseline and say if comparing against a different version. Verify both readings, including punctuation. Check with html_preview, then show with html_render at the measured height. Preserve numbering and approvals between rounds. Distinguish applied edits from proposals and omit settled diffs unless requested.

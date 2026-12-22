@@ -1,13 +1,12 @@
 ---
 name: d
-description: Show proposed wording changes as commentable red and green Markdown diffs in chat. Use when suggesting edits for Deniz to review or when he asks for a diff of prose.
+description: Show suggested prose edits as commentable word-level Markdown diffs in T3. Use when proposing wording changes for Deniz to review.
 ---
 
-Compare against the current source. Give each change a stable number and a short label. Put each pair in its own fenced Markdown `diff` block directly in the reply so Deniz can quote and comment on it in T3. Avoid HTML and rendered previews.
+Compare against the current wording. Give each change a stable number and short label. Show the sentence once in chat, keeping shared words plain. Use ~~strikethrough~~ only for removed words and **bold** only for additions. Put each replacement immediately after its deletion.
 
-```diff
-- Exact current wording.
-+ Proposed wording.
-```
+> Mentored two ~~product managers~~ **PMs** and three designers.
 
-Show the complete sentence or bullet on each line. For additions use only `+`, for deletions only `-`. Keep explanations and unresolved facts outside the block. On later passes preserve approvals and numbering, and show only the changes still up for review. Distinguish proposals from changes already applied.
+Mark the smallest readable spans. Mark a whole sentence only if entirely added or removed. For a substantial rewrite, use separate before and after lines if clearer, still marking only changed words. Use ordinary Markdown that Deniz can quote and comment on in T3. Avoid code fences, color markers, HTML and rendered previews.
+
+Check that skipping additions recovers the original and skipping deletions gives the proposal. Keep notes outside the edit. Preserve approvals and numbering across rounds. Distinguish pending proposals from applied changes and show only open edits unless asked.

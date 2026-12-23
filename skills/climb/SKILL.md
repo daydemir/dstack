@@ -23,8 +23,8 @@ Present this to the user and wait for their approval before climbing:
   and the exact prompt the judges receive.
 - **Goal:** the score to hit.
 - **Council models:** if using a council, propose a fast diverse-provider
-  screening panel for routine rounds and reserve heavy models (such as Fable
-  and Astra) for genuine splits and final verification (`choosing-models`).
+  screening panel for routine rounds and reserve heavy models (such as Opus
+  5.6 and Astra) for genuine splits and final verification (`choosing-models`).
 
 ## Climb unattended
 

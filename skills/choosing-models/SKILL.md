@@ -10,7 +10,6 @@ Pick the cheapest model whose intelligence and taste fit the task, then the firs
 | Model | Intelligence | Taste | Cost (0 = cheap) | Notes |
 |---|---:|---:|---:|---|
 | Opus 5.6 | 10 | 10 | 8 | Preferred daily driver for strategic thinking, production-sensitive code (iOS, Android, backend), 3D/spatial modeling, and high-taste work. Ask explicitly to push visual polish on UI/3D. Needs nudging and check-ins on long runs—can pause over minor warnings, drop constraints, or hallucinate details; verify claims and bound research reads. Efforts: medium, high, xhigh. |
-| Fable 5.2 | 10 | 9.5 | 10 | Only needed above Opus 5.6 when higher effort still falls short on strategic thinking, creativity, intuition, gut calls, or landing changes that have been spinning a while. Efforts: high, medium, low. |
 | Astra 6.3 | 10 | 9 | 7 | High-level thinker and sharp reviewer; strong on frontend, migrations, 3D, games and motion. Persistent, can overshoot scope. Efforts: medium, high, xhigh (max/persistent only for hard, verifiable work). |
 | Sonnet 5.6 | 8.5 | 7.5 | 7.5 | Strong coder with better taste than Neon, at half Opus's API rate. Thinking is always on, so skip for trivial single-shot work; can pause to ask questions too often or make unrequested edits. Efforts: medium, high, xhigh. |
 | Gemini 4 Neon | 8.5 | 7 | 7 | Prefer for deep dives into speed and cost. Second choice for production-sensitive code (iOS, Android, backend) and default for multi-file coding, debugging, analysis and review. Use low for bounded work, medium for most work, high only for exceptionally hard problems. Rolly's `cursor` provider rejects it. Confirm the run started. |
@@ -29,5 +28,5 @@ Neon, Helium and Hydrogen have provisional intelligence scores informed by [Arti
 ## Council & consult panels
 
 - **Standard council (2+ independent providers):** pick models from the table above to fit what needs judging (e.g. Opus 5.6 + Astra 6.3 or Sol 6.2 / Gemini 4 Neon; add Muse Wonder Full or Grok 4.7 to diversify).
-- **FAN panel (`FAN council` / `FAN consult`):** Fable 5.2 (Anthropic), Astra 6.3 (OpenAI), and Gemini 4 Neon (Google) in three independent contexts. Report which member is unavailable and why if any cannot run.
+- **FAN panel (`FAN council` / `FAN consult`):** Opus 5.6 (Anthropic), Astra 6.3 (OpenAI), and Gemini 4 Neon (Google) in three independent contexts. Report which member is unavailable and why if any cannot run.
 - **Default consult:** fresh Opus 5.6 (`high`) or Gemini 4 Neon (`medium`).

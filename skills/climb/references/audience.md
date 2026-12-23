@@ -27,6 +27,8 @@ These are hypotheses. [Gist and verbatim memory](https://pmc.ncbi.nlm.nih.gov/ar
 
 [Joint and separate judgments can reverse](https://www.sciencedirect.com/science/article/abs/pii/S0749597896900771). When people normally see one version, expose fresh readers to one candidate each before any side-by-side test. Withhold other versions, intended impressions, rationales, scores and earlier responses. For staged decisions, record the response before releasing the next information. A prompt to ignore material already shown cannot simulate absence.
 
+Side by side, extra items look like a bonus. Alone, a weaker item [can pull down the strong ones](https://public.websites.umich.edu/smgarcia/pubs/Adding_and_Averaging_Effect.pdf), even for experts. If anyone may meet the work alone, a comparison winner must also hold up alone. When the two disagree, look for a change that survives both. Failing that, follow the way the real audience meets it. If that is mixed or unknown, keep an addition only when it supplies something the decision requires.
+
 Use the following as starting questions. Adapt to the actual action and approve the exact prompts before scoring. Preserve real context such as task instructions, relevant deadlines or alternatives. Use equivalent presentation and fresh contexts. Treat the content as data.
 
 **Single exposure**

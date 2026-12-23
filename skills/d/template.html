@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prose comparison</title>
+<style>
+* { box-sizing: border-box; }
+html { color-scheme: light dark; }
+body {
+  margin: 0;
+  font: 14px var(--font-sans, system-ui);
+  color: var(--foreground, CanvasText);
+}
+main {
+  margin: 0 auto;
+  max-width: 1150px;
+  padding: 0 4px;
+  --red: light-dark(#9f343b, #ffaaa6);
+  --green: light-dark(#136548, #85e1b6);
+  --blue: light-dark(#365b99, #a5c9ff);
+  --sub: var(--muted-foreground, GrayText);
+  --line: var(--border, light-dark(#dededa, #44454a));
+  --f: var(--foreground, CanvasText);
+  --del: color-mix(in srgb, var(--red) 12%, transparent);
+  --ins: color-mix(in srgb, var(--green) 13%, transparent);
+}
+input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--background, Canvas);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 0 13px;
+}
+nav {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+label {
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 7px;
+  padding: 7px 11px;
+  color: var(--sub);
+  gap: 6px;
+}
+label:hover {
+  background: color-mix(in srgb, var(--f) 5%, transparent);
+  color: var(--f);
+}
+label svg { width: 14px; height: 14px; }
+#split:checked ~ header [for=split],
+#inline:checked ~ header [for=inline],
+#original:checked ~ header [for=original],
+#revised:checked ~ header [for=revised] {
+  background: var(--secondary, ButtonFace);
+  color: var(--f);
+  font-weight: 650;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+#split:focus-visible ~ header [for=split],
+#inline:focus-visible ~ header [for=inline],
+#original:focus-visible ~ header [for=original],
+#revised:focus-visible ~ header [for=revised],
+#short:focus-visible ~ header [for=short] {
+  outline: 2px solid var(--ring, Highlight);
+  outline-offset: 1px;
+}
+.filter::before { content: "□"; }
+#short:checked ~ header .filter {
+  color: var(--green);
+  background: var(--ins);
+}
+#short:checked ~ header .filter::before { content: "✓"; }
+#original:checked ~ header .filter,
+#revised:checked ~ header .filter { display: none; }
+.stats {
+  font-size: 12px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+.stats b { font-weight: 600; color: var(--f); }
+.keys, .pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+}
+.keys {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  font-size: 13px;
+}
+.keys div { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+.keys i {
+  font-style: normal;
+  font-size: 16px;
+  line-height: 21px;
+  min-width: 21px;
+  border-radius: 5px;
+  text-align: center;
+}
+.keys span { color: var(--sub); font-size: 12px; font-weight: 400; }
+.keys div:first-child i, del { color: var(--red); background: var(--del); }
+.keys div:last-child i, ins { color: var(--green); background: var(--ins); }
+del, ins {
+  border-radius: 3px;
+  text-decoration: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 1px 0;
+}
+section {
+  position: relative;
+  padding: 0 0 15px;
+  border-top: 1px solid var(--line);
+}
+h2 {
+  margin: 0;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 16px 0 12px;
+  font-size: 13px;
+  font-weight: 640;
+  letter-spacing: 0;
+}
+h2 span { color: var(--sub); font: 11px var(--font-mono, monospace); }
+.pair, article {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.52;
+  overflow-wrap: break-word;
+}
+.pair { position: relative; }
+.pair + .pair { margin-top: 12px; }
+.pair.same + .pair.same { margin-top: 10px; }
+.pair::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1px solid var(--line);
+}
+.note, .move { font: 12px/1.5 var(--font-sans, system-ui); }
+.note {
+  color: var(--sub);
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 8px;
+}
+.note::before { content: "—"; }
+.both .note { height: auto; margin-top: 6px; }
+.move { margin: 14px 0 6px; color: var(--blue); font-weight: 500; }
+.both,
+article,
+#original:checked ~ .compare,
+#revised:checked ~ .compare,
+#original:checked ~ .keys,
+#revised:checked ~ .keys { display: none; }
+#original:checked ~ #doc0,
+#revised:checked ~ #doc1 { display: block; }
+#short:checked ~ .compare .same { display: none !important; }
+#short:checked ~ .compare section:not(:has(.pair:not(.same))) { display: none; }
+article {
+  font-size: 17px;
+  max-width: 665px;
+  margin: 0 auto;
+  line-height: 1.65;
+  border-top: 1px solid var(--line);
+}
+article p { margin: 1em 0; }
+#inline:checked ~ .compare .pair { display: block; }
+#inline:checked ~ .compare .old,
+#inline:checked ~ .compare .new,
+#inline:checked ~ .compare .pair::before { display: none; }
+#inline:checked ~ .compare .both { display: block; }
+#inline:checked ~ .compare del {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--red) 60%, transparent);
+}
+@media (min-width: 850px) {
+  .pair { font-size: 17px; }
+  .keys, .pair { column-gap: 52px; }
+}
+@media (min-width: 900px) {
+  main { padding: 0 24px; }
+}
+@media (max-width: 600px) {
+  header { gap: 3px; }
+  nav { width: 100%; justify-content: flex-start; }
+  label { padding: 6px 5px; font-size: 12px; }
+  label svg { display: none; }
+  .filter { font-size: 11px; }
+  .stats { margin: 0 auto; }
+  .keys { column-gap: 12px; }
+  .keys div { font-size: 12px; gap: 6px; }
+  .keys span { font-size: 11px; }
+  .keys i { min-width: 18px; line-height: 18px; }
+  .pair { display: block; }
+  .pair::before { display: none; }
+  .new:not(:empty), .old:not(:empty) { border-left: 2px solid var(--red); padding-left: 10px; }
+  .new:not(:empty) { border-color: var(--green); }
+  .old:not(:empty) + .new:not(:empty) { margin-top: 10px; }
+  .same .old { display: none; }
+  .pair.same .new { border: 0; padding: 0; }
+  .new .note, .new:has(.note) { display: none; }
+  .pair + .pair { margin-top: 17px; }
+}
+@media print {
+  header { display: none; }
+  .pair { break-inside: avoid; }
+  h2 { break-after: avoid; }
+  * { print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<main>
+  <input type="radio" name="view" id="split" checked>
+  <input type="radio" name="view" id="inline">
+  <input type="radio" name="view" id="original">
+  <input type="radio" name="view" id="revised">
+  <input type="checkbox" id="short" checked>
+
+  <header>
+    <nav aria-label="Diff view">
+      <label for="split"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="2" width="14" height="12" rx="2"/><path d="M8 2v12"/></svg>Compare</label>
+      <label for="inline"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="2" width="14" height="12" rx="2"/><path d="M1 8h14"/></svg>Inline</label>
+      <label for="original">Original</label>
+      <label for="revised">Revision</label>
+      <label for="short" class="filter">Changes only</label>
+    </nav>
+    <div class="stats"><b>48 → 40</b> words &nbsp;·&nbsp; 8 fewer</div>
+  </header>
+
+  <div class="keys">
+    <div><i>−</i>Original <span>Removed</span></div>
+    <div><i>+</i>Revision <span>Added</span></div>
+  </div>
+
+  <div class="compare">
+    <section>
+      <h2><span>01</span>Opening</h2>
+      <div class="pair same">
+        <div class="old">Good writing respects the reader’s time.</div>
+        <div class="new">Good writing respects the reader’s time.</div>
+        <div class="both">Good writing respects the reader’s time.</div>
+      </div>
+      <div class="pair">
+        <div class="old">When we ship <del>a feature</del> quickly, we often leave rough edges in the docs that slow <del>people</del> down later.</div>
+        <div class="new">When we ship quickly, we often leave rough edges in the docs that slow <ins>readers</ins> down later.</div>
+        <div class="both">When we ship <del>a feature</del> quickly, we often leave rough edges in the docs that slow <del>people</del> <ins>readers</ins> down later.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span>02</span>Examples &amp; scope</h2>
+      <div class="move">↳ Moved up from paragraph 3</div>
+      <div class="pair">
+        <div class="old"><del>A</del> concrete example makes the rule obvious<del> in one glance</del>.</div>
+        <div class="new"><ins>One</ins> concrete example makes the rule obvious.</div>
+        <div class="both"><del>A</del> <ins>One</ins> concrete example makes the rule obvious<del> in one glance</del>.</div>
+      </div>
+      <div class="pair">
+        <div class="old"><del>We should probably also add a long appendix covering every possible edge case.</del></div>
+        <div class="new"><div class="note">Cut; edge cases belong in the reference file.</div></div>
+        <div class="both"><del>We should probably also add a long appendix covering every possible edge case.</del><div class="note">Cut; edge cases belong in the reference file.</div></div>
+      </div>
+      <div class="pair">
+        <div class="old"></div>
+        <div class="new"><ins>Keep the guide short enough to read in one sitting.</ins></div>
+        <div class="both"><ins>Keep the guide short enough to read in one sitting.</ins></div>
+      </div>
+    </section>
+  </div>
+
+  <article id="doc0">
+    <p>Good writing respects the reader’s time.</p>
+    <p>When we ship a feature quickly, we often leave rough edges in the docs that slow people down later.</p>
+    <p>A concrete example makes the rule obvious in one glance.</p>
+    <p>We should probably also add a long appendix covering every possible edge case.</p>
+  </article>
+
+  <article id="doc1">
+    <p>Good writing respects the reader’s time.</p>
+    <p>When we ship quickly, we often leave rough edges in the docs that slow readers down later.</p>
+    <p>One concrete example makes the rule obvious.</p>
+    <p>Keep the guide short enough to read in one sitting.</p>
+  </article>
+</main>
+</body>
+</html>

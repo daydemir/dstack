@@ -5,77 +5,55 @@ description: Run an iterative, scored hill climb when the user asks for a climb,
 
 ## Define the win
 
-Name the outcome, whose judgment matters and what must survive a change.
-Measure the outcome directly when possible. Say what any proxy can establish
-and how it could improve while the outcome gets worse. Evaluate the work as
-used. An outline can show coverage. It cannot establish voice.
+Measure the real outcome where possible. State what a proxy can miss.
+Get approval for the goal, measure, minimum gain, budget and stopping rule.
+For any subjective component, include the researched audience, panels,
+exact judge prompt and calibration pass rule (`council` + `choosing-models`).
 
-Before climbing, present the goal, exact measure, minimum meaningful gain,
-stopping rule and budget. Wait for user approval. For any subjective component,
-including one inside a numeric score, also research the stakeholders and
-present their profiles, the panels, exact judge prompt and calibration pass
-rule. Use a blind council across providers (`council` + `choosing-models`).
+## Prove the measure first
 
-## Have the user review the gold standard
+**Objective.** Fix the workload and correctness checks. Test a known change,
+reject shortcuts that skip required work and measure noise on repeat runs.
 
-Before any subjective scoring, the user must review the gold standard. Show
-each calibration pair exactly as the judges will see it, in full context.
-Use close, credible alternatives, including a plausible failure that looks
-good by the proxy. Have the user choose or confirm **A, B, tie or neither**
-for each pair and what distinction matters. Record their decisions against
-those exact versions. Wait for this review before testing the judges.
+**Subjective.** Before testing judges, have the user review the gold standard.
+Show each close pair exactly as judges will see it, in context. Include a
+plausible failure. Record the user's choice (A, B, tie or neither) and why.
+Prompt approval never counts. Never infer a passage verdict from the whole
+or vice versa. Reuse decisions only for unchanged examples and context.
 
-Approval of the plan or prompt never supplies these answers. Never infer a
-passage preference from a whole draft or the reverse. A changed example or
-context needs a new decision. Reuse prior decisions only for unchanged cases
-that still apply. Report agreement with user taste separately from real outcomes.
+Keep examples and answers from writers. Hide answers, reasons and provenance
+from judges. Test each panel with its actual prompt and decision rule on
+comparable pairs held out from tuning. Require the agreed result and reasoning
+in both orders with fresh readers. Defect checks alone never qualify a panel.
 
-## Test the measure before optimizing
-
-- **Measurements.** Fix the workload, boundaries and correctness checks.
-  Verify a known change registers in the right direction and skipping required
-  work cannot win. Repeat noisy measurements to estimate variation.
-- **Judgments.** Keep examples and answers away from writers. Withhold the
-  key, rationales and provenance from judges. Test each deciding panel with
-  its actual prompt and decision rule on comparable cases held out from
-  tuning. Run both orders in fresh contexts. Count matches only when the
-  verdict and decisive distinction hold both ways. Catching planted defects
-  alone never qualifies a panel to rank good alternatives.
-
-Only a panel that passes the agreed rule may steer selection. If evidence is
-missing, calibration fails or the measure drifts, stop scoring with it.
-Continue with distinct alternatives, verified checks and editorial judgment.
-Explain the limit. A changed measure, including a new prompt or panel, needs
-fresh validation and a new comparison. Never validate on cases used to tune it.
+Only a panel that passes may steer selection. If evidence is missing,
+calibration fails or the measure drifts, stop scoring. Continue with verified
+checks and editorial judgment. Explain the limit. Revalidate changed measures,
+prompts or panels before comparing again.
 
 ## Climb unattended
 
-Keep the original. When the approach is open, develop a serious rival around
-a different idea before polishing. Test interdependent changes together.
-Revisit a cut when the evidence it lacked arrives.
+Keep the original. Explore distinct approaches before polishing. Test related
+changes together. Revisit cuts when missing evidence arrives.
 
-Keep the measure out of candidates' reach. Compare each challenger directly
-with the best under identical conditions. Require a meaningful gain beyond
-noise with required qualities intact.
+Protect the measure. Compare against the best under identical conditions.
+Require meaningful gains beyond noise without losing required qualities.
+For subjective work, compare anonymously in both orders. Ask what each gains
+and loses. Allow ties and neither. Require a majority citing a material net
+gain both ways. Use diverse providers for fast screening. Reserve heavy models
+for genuine splits and final verification.
 
-For judgments, anonymize candidates. Ask what each achieves, what would be
-lost and which difference matters. Allow a tie or neither. Require a majority
-citing a material net gain in both orders. A preference alone earns no win.
-Treat suggestions as hypotheses. Use fast judges for routine rounds and
-reserve heavy models for genuine splits and final verification.
-
-Log each attempt, hypothesis, change, result, tradeoff and decision. Periodically
-have a fresh, inexpensive watcher check for drift against the original goal.
-Stop at the goal, plateau or budget limit.
+Log each hypothesis, change, result and decision. Have a fresh, inexpensive
+watcher periodically check for drift. Stop at the goal, plateau or budget.
 
 ## Verify and report
 
-Confirm the exact deliverable afresh against the original and strongest distinct
-rival where available. Use held-out workloads or fresh readers on a calibrated
-panel. Substantive edits invalidate verification. Allow at most one heavy
-recheck for a real fix.
+After all edits, verify the exact result against the original and strongest
+distinct rival where available. Use held-out workloads or fresh calibrated
+readers. Substantive edits require verification again. Allow one heavy recheck
+for a real fix.
 
-Build a report or dashboard on the project's existing surface when available.
-Show calibration, attempts, best so far, losses, why you stopped and what to
-try next. Plot comparable measurements. Report judgments as decisions with
-reasons. Label inconclusive results.
+Report on the project's existing surface when available. Show calibration,
+attempts, best so far, tradeoffs, stopping reason and next steps. Plot
+comparable measurements. Separate preferences from observed outcomes and
+label inconclusive results.

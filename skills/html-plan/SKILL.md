@@ -1,6 +1,6 @@
 ---
 name: html-plan
-description: Produce clear, self-contained HTML plans that preserve source material while improving hierarchy, sequence, ownership, dependencies, and reviewability. Use whenever writing a plan, proposal, or review document for Deniz, or when the user asks for a plan as a document — no separate router needed.
+description: Write a self-contained HTML plan. Use whenever writing a plan, proposal or review document for Deniz, or when the user asks for a plan as a document.
 ---
 
 # HTML Plan

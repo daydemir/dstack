@@ -1,6 +1,6 @@
 ---
 name: choosing-models
-description: Use before choosing a model or effort for any subagent, delegate, council, review or consult in T3 or any harness, and when moving a thread to another model.
+description: Use before choosing a model or effort for any subagent, delegate, council, review or consult, and when moving a thread to another model.
 ---
 
 # Choosing models

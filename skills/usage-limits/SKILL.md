@@ -1,6 +1,6 @@
 ---
 name: usage-limits
-description: Check remaining subscription quotas, model limits and reset times for Codex, Claude, Gemini, Muse and Grok. Use to pace work or choose an account before delegating.
+description: Check remaining Codex, Claude, Gemini, Muse and Grok quotas and reset times. Use to pace work or choose an account before delegating.
 ---
 
 # Usage limits

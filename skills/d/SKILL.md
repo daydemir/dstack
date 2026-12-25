@@ -1,6 +1,6 @@
 ---
 name: d
-description: Show prose diffs and proposed wording edits with an interactive tabbed HTML diff and numbered Markdown titles Deniz can quote in T3. Use when comparing drafts or proposing prose edits.
+description: Show prose diffs as tabbed HTML with numbered titles Deniz can quote in T3. Use when comparing drafts or proposing prose edits.
 ---
 
 # Prose Diffs

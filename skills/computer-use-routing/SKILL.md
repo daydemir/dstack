@@ -1,6 +1,6 @@
 ---
 name: computer-use-routing
-description: Use first for computer use, web use, browser logins and desktop tasks. Choose the target machine, then Ardia CLI for websites or native tools for apps.
+description: "Use first for computer use, web use, browser logins and desktop tasks: picks the Mac, then Ardia CLI for websites or native tools for apps."
 ---
 
 # Computer use

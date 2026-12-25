@@ -1,6 +1,6 @@
 ---
 name: coordinator
-description: Start a coordinator from a brain dump. Agree on responsibilities and when to intervene across workstreams.
+description: "Start a coordinator across workstreams from a brain dump: agree on responsibilities and when to intervene."
 ---
 
 # Coordinator kickoff

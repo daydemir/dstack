@@ -1,6 +1,6 @@
 ---
 name: ask-through-questions
-description: When your reply would end with action items, open decisions, or recommendations for the user to approve, or the user asks to go through items one at a time.
+description: Use when your reply would end with action items, open decisions or recommendations to approve, or the user asks to go through items one at a time.
 ---
 
 Turn the list into a sequence of questions the user answers with the question tool (`AskUserQuestion` in Claude Code, `request_user_input` in Codex), instead of a report that ends in a list or a question buried in prose.

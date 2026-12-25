@@ -1,6 +1,6 @@
 ---
 name: t3-environments
-description: Link, repair, upgrade, or troubleshoot T3 Code environments, peer links, T3 Connect tunnels, pairing codes, or connection-rejected errors across fleet machines. Use before calling t3_environment_link or t3_thread_handoff.
+description: Link, repair, upgrade or troubleshoot T3 Code environments, T3 Connect tunnels, pairing codes or rejected connections. Use before t3_environment_link or t3_thread_handoff.
 ---
 
 Manage T3 Code environments and peer links autonomously via the `t3` CLI over SSH whenever SSH is available, instead of sending Deniz manual link cards.

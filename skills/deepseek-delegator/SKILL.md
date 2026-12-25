@@ -1,6 +1,6 @@
 ---
 name: deepseek-delegator
-description: Hand simple, bounded code work to DeepSeek through T3 while Opus or Neon plans, orchestrates and reviews. Use when the user asks for it or per choosing-models.
+description: Hand simple, bounded code work to DeepSeek through T3 while Opus or Neon plans and reviews. Use when the user asks or per choosing-models.
 ---
 
 # DeepSeek delegator

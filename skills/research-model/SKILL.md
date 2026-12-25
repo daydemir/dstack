@@ -1,6 +1,6 @@
 ---
 name: research-model
-description: Use when research, online research, or finding something on the web or a computer is asked for.
+description: "Use when research, online research, or finding something on the web or a computer is asked for: picks which model does it."
 ---
 
 # Research model

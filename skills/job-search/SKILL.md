@@ -1,6 +1,6 @@
 ---
 name: job-search
-description: Build and maintain an interactive Job Search Pareto Tradespace using deep parallel research, bespoke grading with a council, and the pareto skill. Use when searching for jobs, ranking opportunities, or updating a job tradespace.
+description: Build and maintain an interactive job tradespace. Use when searching for jobs, ranking opportunities or updating a job tradespace.
 ---
 
 # Job Search

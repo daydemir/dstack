@@ -1,6 +1,6 @@
 ---
 name: sleep-soon
-description: When the user says “I'm sleeping soon” or asks for overnight coverage, clear priority blockers before bed and keep the work you own moving while they sleep.
+description: Use when the user says “I'm sleeping soon” or asks for overnight coverage.
 ---
 
 Expect the user back in 9–10 hours unless they say otherwise. Set handback

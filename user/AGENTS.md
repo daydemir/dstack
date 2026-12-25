@@ -12,7 +12,7 @@ Harness memory is off. Put each durable rule in the single AGENTS.md or repo doc
 - Threads, delegation, PR links and agents on other machines go through T3's MCP tools. If a thread tool is missing or errors (never to get around a denial), use `t3 thread`.
 - To reach another machine or resolve a nickname, run `darma hosts`; prefer its T3 linked environment for an agent there, SSH for a command.
 - End a turn only on work whose end wakes you: `darma run --wake [--slot] -- CMD` for a build, test run or Sunny job that outlives the turn, a background Bash with `t3_background_wait` in Claude Code, a PR watch, or a `delegate_task` child. A top-level thread wakes you only when its prompt tells it to `t3_thread_send` you its result. Wait in the foreground for everything else, and always as a delegated child, because your parent is waiting on your final answer.
-- Before choosing a subagent's or delegate's model or effort, read `choosing-models`. Before browser, login or desktop tasks, read `computer-use-routing`: Ardia CLI for websites and logins, even when the user says “try computer use”; native computer use or `darma cu` for desktop apps.
+- Before choosing a subagent's or delegate's model or effort, read `choosing-models`. Before browser, login or desktop tasks, and before calling a page unreadable because your or a subagent's fetch was refused, read `computer-use-routing`: Ardia CLI for websites, logins and refused pages, even when the user says “try computer use”; native computer use or `darma cu` for desktop apps.
 
 ## Coding principles
 

@@ -1,6 +1,6 @@
 ---
 name: computer-use-routing
-description: "Use first for computer use, web use, browser logins and desktop tasks: picks the Mac, then Ardia CLI for websites or native tools for apps."
+description: "Use first for computer use, browser, login and desktop tasks, and when a web page refuses a fetch (403, empty, “Just a moment”): picks the Mac, then Ardia CLI for websites or native tools for apps."
 ---
 
 # Computer use
@@ -9,7 +9,7 @@ Route by what the user wants to operate, even when they just say “try computer
 
 - **Website, sign-in, forms or browser tabs:** `ardia browse` on the target Mac (§2), including authenticated work and checking an existing login.
 - **Native app or desktop:** the Mac's native computer-use tool (§4).
-- **Public lookup:** search or fetch. Prefer a dedicated connector or CLI when it performs the exact operation and the user didn't request a browser.
+- **Public page:** search or fetch. If it's refused, empty or needs JavaScript, open it with §2's command before calling it unreadable. Prefer a dedicated connector or CLI when it performs the exact operation and the user didn't request a browser.
 
 Honor a named browser, a required harness route or a task that needs an isolated preview. A preview cannot verify a user's signed-in session.
 
@@ -21,13 +21,20 @@ Run Ardia and 1Password on the target, through its T3 linked environment or the 
 
 ## 2. Websites
 
-Check `~/.local/bin/ardia --version` on the target; `ardia skills get` prints the installed CLI's commands. The app must be running in the target user's desktop (`open -g -a Ardia`). If unavailable, report the missing prerequisite. Respect disabled control and leave consent to the user.
+`~/.local/bin/ardia skills get` on the target prints the CLI's commands. The app must be running there (`open -g -a Ardia`); if it can't, report that. Respect disabled control and leave consent to the user.
 
-Use a unique session per task. Sessions share profile logins but separate tabs. To test setup, expect Example Domain from this temporary tab.
+Use a unique session per task. Sessions share profile logins but separate tabs. Read several pages in one call. This waits out automatic browser checks, which `browse read` doesn't, and closes its tabs. Over SSH, pipe it to `ssh LOGIN bash -s`.
 
 ```sh
-~/.local/bin/ardia browse --session "check-$$" script --close -e "return await withTab('https://example.com', p => p.title())"
+~/.local/bin/ardia browse --session "read-$$" script --close --timeout 1m <<'JS'
+return await withTabs(['https://example.com'], pages => Promise.all(pages.map(async p => {
+  await p.waitForFunction(() => document.readyState === 'complete' && document.title && !/just a moment/i.test(document.title), null, { timeout: 20000 }).catch(() => {});
+  return { url: p.url(), text: await p.read() };
+})));
+JS
 ```
+
+If the text is still a security check, or there's a puzzle or paywall, report the page as blocked and use another source. Give `--timeout` a unit: `60` means 60 ms.
 
 For an authorized sign-in:
 
@@ -79,13 +86,6 @@ Without a native tool, over SSH, or on a screen other agents drive through `darm
 ~/.local/bin/darma cu --timeout-secs 90 '<bounded GUI task>'
 ```
 
-darma gives the worker section 3 itself, so don't repeat it. Quote the task safely for
-a remote shell. If `cu` is an unknown command, run `darma update` there. If the default
-`~/.local/bin/codex` is missing or is a Node launcher that fails under launchd's PATH,
-pass `--codex-bin <existing native Codex executable>`; do not install a workaround or
-change the runtime.
-
-`darma cu --help` lists its exit codes: on 3 (runtime fault or busy screen) retry once
-later, by state; on 4 (needs a human) message Deniz as in section 3. A pipe, window or
-AppleEvent failure alone is not a permission diagnosis. Verify the actual result from
-the worker's report.
+`darma cu --help` lists options and exit codes; darma gives the worker section 3 itself. Quote the task
+safely for a remote shell and verify the result from the worker's report. A pipe, window or AppleEvent
+failure alone is not a permission diagnosis.

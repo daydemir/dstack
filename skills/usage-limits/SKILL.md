@@ -11,7 +11,7 @@ Run the bundled reader from the installed skill.
 python3 ~/.darma/sources/dstack/skills/usage-limits/scripts/usage.py
 ```
 
-Add `--json` for a subagent or script. In a checkout, run `scripts/usage.py` with Python 3 from this skill directory. It reads T3's cached provider bars (`T3CODE_HOME`, normally `~/.t3`) for the fleet's named Personal and Suelio instances, Antigravity, Muse and Grok. No model turn or login required.
+Add `--json` for a subagent or script. It reads T3's cached provider bars (`T3CODE_HOME`, normally `~/.t3`) without a model turn or login.
 
 Report **percent left**, reset time in UTC and observation time. A missing, failed, expired or stale reading means unknown. The reader withholds percentages after 15 minutes. Rise's default profile reads Codex Suelio from `codex` and keeps the `codex-suelio` report key. Never add the same subscription across computers or count a default provider alias again.
 

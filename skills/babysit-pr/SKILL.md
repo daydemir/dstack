@@ -28,7 +28,8 @@ or reviews, or the branch conflicts.
   watch on its own.
 - **"Stopped watching, could not read it"** usually means GitHub's rate limit is
   used up. Run `gh api rate_limit --jq .resources.graphql`; if `remaining` is
-  near 0, wait for `reset` with one background command, then watch again.
+  near 0, wait for `reset` with one background command, then watch again. Never do so in a
+  tight loop.
 
 ### Everywhere else: `pr-wait`
 

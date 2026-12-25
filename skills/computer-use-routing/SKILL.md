@@ -47,7 +47,7 @@ For an authorized sign-in:
   T3 `request_secret` card on the Mac running Ardia with `delivery: "file"`.
   Name the site and Mac, request only missing fields, and ask for an OTP
   only when the page is ready. Use `url` for a sign-in link. Feed the file
-  to `pbcopy` via stdin, then clear the clipboard and remove the file, even on
+  to `pbcopy` via stdin, paste, then clear the clipboard and remove the file, even on
   failure. Never retain a code or put secrets in chat, Slack or argv.
   If the tool isn't available, return `NEEDS_HUMAN` with the site and
   missing field names to the target's T3 agent. Never forward a secret

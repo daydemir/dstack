@@ -8,7 +8,7 @@ Harness memory is off. Put each durable rule in the single AGENTS.md or repo doc
 
 ## Fleet
 
-- `darma whoami` shows this computer's role and project paths; `darma --help` lists the rest, including Linear (`task`), Slack (`msg`) and old sessions (`archive`; `darma archive get <id>` restores one before you resume it).
+- `darma whoami` shows this computer's role and project paths; `darma --help` lists the rest, including Linear (`task`), Slack (`msg`) and old sessions (`archive`, except T3 threads, which stay in T3; `darma archive get <id>` restores one before you resume it).
 - Threads, delegation, PR links and agents on other machines go through T3's MCP tools. If a thread tool is missing or errors (never to get around a denial), use `t3 thread`.
 - To reach another machine or resolve a nickname, run `darma hosts`; prefer its T3 linked environment for an agent there, SSH for a command.
 - End a turn only on work whose end wakes you: `darma run --wake [--slot] -- CMD` for a build, test run or Sunny job that outlives the turn, a background Bash with `t3_background_wait` in Claude Code, a PR watch, or a `delegate_task` child. A top-level thread wakes you only when its prompt tells it to `t3_thread_send` you its result. Wait in the foreground for everything else, and always as a delegated child, because your parent is waiting on your final answer.

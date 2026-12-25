@@ -31,5 +31,5 @@ Read `choosing-models` first (including named presets like **FAN**). Honor a use
 
 ## Record
 
-- **Feedback:** summarize findings, disagreements and next steps in your reply, naming each model.
+- **Feedback:** summarize findings, disagreements and next steps in your reply, naming each model, effort and provider instance.
 - **Code review:** put a compact summary in the PR description before model/harness attribution (or final reply if no PR): rounds, reviewed head, public model names, efforts, provider instances, scores (one column per round; `no score` if absent), and remaining findings. Never post a duplicate review-summary comment.

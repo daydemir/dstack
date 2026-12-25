@@ -1,14 +1,13 @@
 ---
 name: full-send
-description: Run Full Send when the user explicitly requests finishing, proving and merging a change autonomously.
+description: Finish, prove and merge a change autonomously. The default for every task unless the user asked for a different endpoint.
 ---
 
 # Full Send
 
 The user is not watching this thread: your updates and final message go unread
 until long after you stop. Own the work from its current state to a merged PR
-and a retired task worktree. If the user did not clearly request full send, do
-not assume full autonomy.
+and a retired task worktree.
 
 ## Authority
 

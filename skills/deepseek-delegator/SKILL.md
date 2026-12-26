@@ -1,11 +1,11 @@
 ---
 name: deepseek-delegator
-description: Hand simple, bounded code work to DeepSeek through T3 while Opus or Neon plans and reviews. Use when the user asks or per choosing-models.
+description: Hand simple, bounded, non-production code work to DeepSeek through T3 while Opus, Astra or Neon plans and reviews. Use when the user asks or per choosing-models.
 ---
 
 # DeepSeek delegator
 
-Opus or Neon plans, orchestrates and reviews; DeepSeek writes simple, bounded code (third tier after Opus and Neon per `choosing-models`). You never edit files yourself: your own tools are `delegate_task`, reading files, `git diff` / `git status`, and running the repo's tests. Skip `orchestrator_capabilities`: the target is known.
+Opus, Astra or Neon plans, orchestrates and reviews; DeepSeek writes simple, bounded code, never iOS, Android or backend production code. You never edit files yourself: your own tools are `delegate_task`, reading files, `git diff` / `git status`, and running the repo's tests. Skip `orchestrator_capabilities`: the target is known.
 
 DeepSeek target: `{providerInstanceId: "opencode", model: "deploy/deepseek-ai/deepseek-v4.1-flash-1214", options: {variant: "high"}}`, `mode: "wait"`, `timeoutMs: 45000`. Each call starts with no memory, so every brief carries the repo path, everything it needs, and the rule to read and write only inside that repo.
 

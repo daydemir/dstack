@@ -5,7 +5,7 @@ description: Use before choosing a model or effort for any subagent, delegate, c
 
 # Choosing models
 
-Pick the cheapest model whose intelligence and taste fit the task, then the first listed effort that suffices. Exception: production-sensitive code (iOS, Android, backend) goes to Opus 5.6 first, then Gemini 4 Neon, then Opus/Neon with `deepseek-delegator`. Scores are 0–10 judgments; cost is share of the weekly plan limit per task. T3's catalog shows where each model runs.
+Pick the cheapest model whose intelligence and taste fit the task, then the first listed effort that suffices. Opus 5.6, Astra 6.3 and Gemini 4 Neon write code; only they write production code (iOS, Android, backend). Astra 6.3 reviews code: one or two rounds, a third only if needed, and more only for a showstopper. Scores are 0–10 judgments; cost is share of the weekly plan limit per task. T3's catalog shows where each model runs.
 
 | Model | Intelligence | Taste | Cost (0 = cheap) | Notes |
 |---|---:|---:|---:|---|
@@ -15,7 +15,7 @@ Pick the cheapest model whose intelligence and taste fit the task, then the firs
 | Gemini 4 Neon | 8.5 | 7 | 7 | Prefer for deep dives into speed and cost; default for multi-file coding, debugging, analysis and review. Low for bounded work, medium for most, high only for exceptionally hard problems. Rolly's `cursor` provider rejects it. Confirm the run started. |
 | Gemini Helium | 8 | 6.5 | 5 | Fast research, issue triage and verification. Efforts: high (reasoning), medium (bounded reads), low, xhigh. |
 | Sol 6.2 | 6.5 | 5.5 | 4 | Workhorse for non-production code, review, ops, research and measurement. Can hand back a plan instead of the change, so ask for the full implementation; weak at answering questions about a codebase. Efforts: xhigh, high, medium. |
-| DeepSeek V4.1 Flash 1214 | 6.5 | 4.5 | 0.5 | Simple, tightly scoped code via `deepseek-delegator` under Opus or Neon. API-billed, the sole exception to subscription-only. Effort: high. |
+| DeepSeek V4.1 Flash 1214 | 6.5 | 4.5 | 0.5 | Simple, tightly scoped non-production code via `deepseek-delegator` under Opus, Astra or Neon. Use no other DeepSeek version. API-billed, the sole exception to subscription-only. Effort: high. |
 | Muse Wonder Full | 6 | 4.5 | 7.5 | Strong extra reviewer and council member that diversifies thinking. Effort: default. |
 | Gemini 4 Hydrogen | 5.5 | 6 | 5 | Codebase reads, scoped edits and verification. Start at low; high when the task needs more reasoning. |
 | Terra 6.1 | 4 | 4 | 3 | Bounded reads and small edits. Often stops at inspection on implement-and-land tasks, so don't hand it those. Efforts: high, medium, low. |

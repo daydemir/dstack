@@ -27,7 +27,7 @@ Read `choosing-models` first (including named presets like **FAN**). Honor a use
 - **Standalone Codex, Claude CLI, Hermes:** follow [`standalone.md`](standalone.md).
 - Check findings against actual code as results arrive, but do not edit files while a reviewer still reads the same checkout. Do not wait on reviewers marked non-blocking; a late reply is feedback without a score.
 - Apply material fixes yourself, prove them, and run a fresh blind recheck on the changed head (focused on changed behavior and open findings). Settle preferences on merits; decline unsupported scope expansion with evidence.
-- Stop only when all required reviewers approve the current head and meet any user score target (missing replies, timeouts, auth errors or budget exhaustion are not approval).
+- Stop when all required reviewers approve the current head and meet any user score target, or after three rounds unless a showstopper remains; then report what's still open. Missing replies, timeouts, auth errors or budget exhaustion are not approval.
 
 ## Record
 

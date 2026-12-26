@@ -1,6 +1,6 @@
 ---
 name: workstream
-description: Start an autonomous workstream from a brain dump. Agree on outcomes, ownership and what the user needs to unblock before handing over.
+description: "Start an autonomous workstream from a brain dump: agree on outcomes, ownership and what the user must unblock."
 ---
 
 # Workstream kickoff

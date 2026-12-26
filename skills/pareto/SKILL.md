@@ -1,6 +1,6 @@
 ---
 name: pareto
-description: Build or update an interactive trade space (tradespace, Pareto frontier) for comparing options across competing objectives.
+description: Build or update an interactive trade space (tradespace, Pareto frontier) comparing options across competing objectives.
 ---
 
 # Pareto

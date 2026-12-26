@@ -1,6 +1,6 @@
 ---
 name: clarify
-description: Use when the user asks for clearer formatting and style for communication with them.
+description: Use when the user asks for clearer formatting and style in messages to them.
 ---
 
 # Clarify

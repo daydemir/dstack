@@ -1,6 +1,6 @@
 ---
 name: climb
-description: Run an iterative hill climb toward a specific outcome. Use when asked for a climb, hill climb or repeated optimization against measurements or human judgments.
+description: "Run an iterative hill climb: repeated optimization toward an outcome, against measurements or human judgments."
 ---
 
 # Climb toward an outcome

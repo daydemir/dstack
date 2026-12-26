@@ -33,7 +33,7 @@ category. Outside the fleet, symlink the same folders by hand.
 
 ## Upstream collections
 
-dstack no longer vendors other skill collections. Darma offers
+Darma offers
 [mattpocock/skills](https://github.com/mattpocock/skills),
 [t3dotgg/tstack](https://github.com/t3dotgg/tstack) and
 [cursor/plugins `pstack/`](https://github.com/cursor/plugins/tree/main/pstack)
@@ -41,16 +41,3 @@ as their own sources, each chosen and pinned per account and linked as
 `mattpocock-NAME`, `tstack-NAME` and `pstack-NAME` beside the adapted copies
 here (`darma stack`). Their MIT notices, which also cover the adapted copies in
 `skills/`, are kept in [`licenses/`](licenses/).
-
-## TStack workflows
-
-The fleet adaptations in `skills/` include `babysit-pr`, `council`, `file-pr`,
-`full-send`, `full-stop`, `leaving-pr-comments` and `takeover`. Darma delivers them
-to opted-in coding profiles and the Hermes `dstack` category. Provenance and
-deliberate adaptations are recorded in `skills/VENDORED.md`.
-
-Fleet authority and the requested delivery endpoint govern the workflows.
-`full-stop` is explicit-only (`$full-stop`), never ordinary emphasis. Council
-selects enabled providers, reports its actual panel, and reserves Astra for an
-explicitly chosen wargamer, grandmaster or final reviewer.
-

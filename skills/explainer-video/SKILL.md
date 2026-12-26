@@ -1,6 +1,6 @@
 ---
 name: explainer-video
-description: For efficiently transferring knowledge or filling in the user when they might not remember or have full context, or if the user asks for video.
+description: Use when the user asks for a video, or needs filling in on something they may not remember or have full context on.
 ---
 
 Make a video that leaves the viewer understanding the subject: afterwards they can explain it and sketch its shape. Every frame does explaining work the voice alone could not.

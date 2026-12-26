@@ -1,6 +1,6 @@
 ---
 name: youtube-transcript
-description: Read a YouTube video, channel or playlist link, or look at a video's frames. Use whenever the user shares a youtube.com or youtu.be URL, instead of fetching the page.
+description: "Use whenever the user shares a youtube.com or youtu.be URL, instead of fetching the page: transcribes videos, lists channels and playlists, and pulls frames."
 ---
 
 Fetching a YouTube page returns little and is often throttled, and the subtitle endpoint rate-limits our minis. Instead, transcribe the audio and pull frames on this Mac. `python3 -I <this skill>/scripts/youtube.py --help` lists the commands. Both need an Apple silicon Mac with `yt-dlp` and `ffmpeg` on PATH. Give each video its own new OUTDIR in your scratchpad, and reuse it across commands.

@@ -1,6 +1,6 @@
 ---
 name: thread-manager
-description: Tidy the threads you manage: settled, snoozed or open for action.
+description: "Tidy the threads you manage: settled, snoozed or open for action."
 disable-model-invocation: true
 ---
 

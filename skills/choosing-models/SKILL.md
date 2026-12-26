@@ -5,14 +5,14 @@ description: Use before choosing a model or effort for any subagent, delegate, c
 
 # Choosing models
 
-Pick the cheapest model whose intelligence and taste fit the task, then the first listed effort that suffices. Opus 5.6, Astra 6.3 and Gemini 4 Neon write code; only they write production code (iOS, Android, backend). Astra 6.3 reviews code: one or two rounds, a third only if needed, and more only for a showstopper. Scores are 0–10 judgments; cost is share of the weekly plan limit per task. T3's catalog shows where each model runs.
+Pick the cheapest model whose intelligence and taste fit the task, then the first listed effort that suffices. Only Opus 5.6, Astra 6.3 and Gemini 4 Neon write production code (iOS, Android, backend). Astra 6.3 reviews code: one or two rounds, a third only if needed, and more only for a showstopper. Scores are 0–10 judgments; cost is share of the weekly plan limit per task. T3's catalog shows where each model runs.
 
 | Model | Intelligence | Taste | Cost (0 = cheap) | Notes |
 |---|---:|---:|---:|---|
 | Opus 5.6 | 10 | 10 | 8 | Daily driver for strategy, production-sensitive code, 3D/spatial modeling and high-taste work. Ask explicitly for visual polish on UI/3D. On long runs it needs check-ins: can pause over minor warnings, drop constraints or hallucinate details. Verify claims and bound research reads. Efforts: medium, high, xhigh. |
 | Astra 6.3 | 10 | 9 | 7 | High-level thinker and sharp reviewer; strong on frontend, migrations, 3D, games and motion. Can overshoot scope. Efforts: medium, high, xhigh (max/persistent only for hard, verifiable work). |
 | Sonnet 5.6 | 8.5 | 7.5 | 7.5 | Strong coder. Thinking is always on, so skip for trivial single-shot work; can ask too many questions or make unrequested edits. Efforts: medium, high, xhigh. |
-| Gemini 4 Neon | 8.5 | 7 | 7 | Prefer for deep dives into speed and cost; default for multi-file coding, debugging, analysis and review. Low for bounded work, medium for most, high only for exceptionally hard problems. Rolly's `cursor` provider rejects it. Confirm the run started. |
+| Gemini 4 Neon | 8.5 | 7 | 7 | Prefer for deep dives into speed and cost; default for multi-file coding, debugging and analysis. Low for bounded work, medium for most, high only for exceptionally hard problems. Rolly's `cursor` provider rejects it. Confirm the run started. |
 | Gemini Helium | 8 | 6.5 | 5 | Fast research, issue triage and verification. Efforts: high (reasoning), medium (bounded reads), low, xhigh. |
 | Sol 6.2 | 6.5 | 5.5 | 4 | Workhorse for non-production code, review, ops, research and measurement. Can hand back a plan instead of the change, so ask for the full implementation; weak at answering questions about a codebase. Efforts: xhigh, high, medium. |
 | DeepSeek V4.1 Flash 1214 | 6.5 | 4.5 | 0.5 | Simple, tightly scoped non-production code via `deepseek-delegator` under Opus, Astra or Neon. Use no other DeepSeek version. API-billed, the sole exception to subscription-only. Effort: high. |

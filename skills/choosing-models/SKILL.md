@@ -5,9 +5,13 @@ description: Use before choosing a model or effort for any subagent, delegate, c
 
 # Choosing models
 
-Pick the cheapest model whose intelligence and taste fit the task, then the first listed effort that suffices. Only Opus 5.6, Astra 6.3 and Gemini 4 Neon write production code (iOS, Android, backend). Astra 6.3 reviews code: one or two rounds, a third only if needed, and more only for a showstopper. **Antigravity runs Gemini 4 Neon and nothing else** — never Claude (`Opus 5.5` / `Sonnet 5.5`), GPT, or other Gemini models (`Helium`, `Carbon`, `Hydrogen`, `Orchestrator`) on Antigravity unless Deniz explicitly asks. Scores are 0–10 judgments; cost is share of the weekly plan limit per task. T3's catalog shows where each model runs.
+Pick the cheapest model and effort that fit the task. Use `deepseek-delegator` for coding, including iOS, Android and backend production code. A strong model plans and briefs. DeepSeek V4.1 Flash 1214 writes. Astra, Claude or Neon reviews deeply and rechecks until every High and Medium finding is resolved. Payments, sign-in, privacy, permissions and saved user data require a second independent reviewer.
+
+**Antigravity runs Gemini 4 Neon and nothing else** — never Claude (`Opus 5.5` / `Sonnet 5.5`), GPT, or other Gemini models (`Helium`, `Carbon`, `Hydrogen`, `Orchestrator`) on Antigravity unless Deniz explicitly asks. Scores are 0–10 judgments. Cost is share of the weekly plan limit per task. T3's catalog shows where each model runs.
 
 For MIX, use **Claude Suelio** whenever a Claude model is selected. If that plan is unavailable or on hold, use Codex Suelio, then DeepSeek for work eligible under `deepseek-delegator`, or wait. Let running work finish.
+
+Send our own and Deniz's test recordings to Astra in T3 (`codex`, `gpt-6.3-astra`). Give it the absolute path for `mcp__codex_apps__video_understanding_get_metadata({path})`, then use `mcp__codex_apps__video_understanding_video_view({source_ref, start, end, fps, resolution, modalities: ["frames", "audio"]})`. Watch the full video at 2 fps, then inspect transitions at 10–30 fps. The tool uploads files to OpenAI with no stated retention period. Never upload listener recordings.
 
 | Model | Intelligence | Taste | Cost (0 = cheap) | Notes |
 |---|---:|---:|---:|---|
@@ -17,7 +21,7 @@ For MIX, use **Claude Suelio** whenever a Claude model is selected. If that plan
 | Gemini 4 Neon | 8.5 | 7 | 7 | Sole model allowed on Antigravity; preserve weekly quota. Prefer for deep dives into speed and cost; default for multi-file coding, debugging and analysis. Low for bounded work, medium for most, high only for exceptionally hard problems. Rolly's `cursor` provider rejects it. Confirm the run started. |
 | Gemini Helium | 8 | 6.5 | 5 | Fast research, issue triage and verification (not on Antigravity — Antigravity is Neon-only). Efforts: high (reasoning), medium (bounded reads), low, xhigh. |
 | Sol 6.2 | 6.5 | 5.5 | 4 | Workhorse for non-production code, review, ops, research and measurement. Can hand back a plan instead of the change, so ask for the full implementation; weak at answering questions about a codebase. Efforts: xhigh, high, medium. |
-| DeepSeek V4.1 Flash 1214 | 6.5 | 4.5 | 0.5 | Simple, tightly scoped non-production code via `deepseek-delegator` under Opus, Astra or Neon. Use no other DeepSeek version. API-billed, the sole exception to subscription-only. Effort: high. |
+| DeepSeek V4.1 Flash 1214 | 6.5 | 4.5 | 0.5 | Default writer via `deepseek-delegator`. Use this version for API-billed work. Effort: high. |
 | Muse Wonder Full | 6 | 4.5 | 7.5 | Strong extra reviewer and council member that diversifies thinking. Can't hear audio; never use it as a listener (28 Dec: it made up 13 of 42 quotes from a podcast). Effort: default. |
 | Gemini 4 Hydrogen | 5.5 | 6 | 5 | Codebase reads, scoped edits and verification (not on Antigravity — Antigravity is Neon-only). Start at low; high when the task needs more reasoning. |
 | Terra 6.1 | 4 | 4 | 3 | Bounded reads and small edits. Often stops at inspection on implement-and-land tasks, so don't hand it those. Efforts: high, medium, low. |

@@ -9,6 +9,11 @@ A strong model plans and briefs. DeepSeek writes and tests the code, including i
 
 DeepSeek target: `{providerInstanceId: "opencode", model: "deploy/deepseek-ai/deepseek-v4.1-flash-1214", options: {variant: "high"}}`, `mode: "wait"`, `timeoutMs: 45000`. Each call starts with no memory, so every brief carries the repo path, everything it needs, and the rule to read and write only inside that repo.
 
+Session and budget rules:
+- **Fresh session per task:** start a new DeepSeek delegate for each task or distinct revision pass. Never reuse one DeepSeek thread across dozens of runs (reused threads balloon context and burn cache-miss dollars).
+- **Hard stop at 350k context:** if a DeepSeek session approaches 350k tokens, stop and hand off remaining work to a fresh delegate with a compact brief.
+- **Daily coding plan:** $6/day across all MIX coding together.
+
 1. Research: one call with the task verbatim. It reads the code and replies in at most 80 lines: relevant files and symbols, how the current code works, how to run the tests, constraints, open questions. No edits.
 2. Plan: decide the design yourself: what changes where, interfaces, edge cases, tests. Short and concrete.
 3. Implement: one call with the task verbatim, your plan and the research map. It implements, runs the tests, and replies in at most 15 lines: files changed, test result, deviations from the plan.

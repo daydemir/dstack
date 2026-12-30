@@ -79,6 +79,10 @@ Use `~/.local/bin/ardia computer` on the target Mac when `ardia computer permiss
 shows both permissions on; the `cua-driver` skill covers its commands. When an operation moves
 to a website, switch to §2. Preserve existing windows; close only your own.
 
+One agent drives a screen at a time: while `pgrep -fl '[d]arma cu '` shows a job on that Mac, wait
+for it to finish. Never run `ardia computer permissions grant` or `setup` without `--no-grant`
+unattended: they raise permission dialogs. Deniz grants those at the screen.
+
 If Ardia isn't set up there or can't do the step, use the harness's native computer-use tool
 (Codex's plugin; for Claude, `ToolSearch`) and follow its first-use instructions. Without one,
 over SSH, or on a screen other agents drive through `darma cu` (its queue covers only its own

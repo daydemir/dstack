@@ -1,6 +1,6 @@
 ---
 name: computer-use-routing
-description: "Use first for computer use, browser, login and desktop tasks, and when a web page refuses a fetch (403, empty, “Just a moment”): picks the Mac, then Ardia CLI for websites or native tools for apps."
+description: "Use first for computer use, browser, login and desktop tasks, and when a web page refuses a fetch (403, empty, “Just a moment”): picks the Mac, then the Ardia CLI for websites and apps, with other computer use only when Ardia can't do the step."
 ---
 
 # Computer use
@@ -8,7 +8,7 @@ description: "Use first for computer use, browser, login and desktop tasks, and 
 Route by what the user wants to operate, even when they just say “try computer use”.
 
 - **Website, sign-in, forms or browser tabs:** `ardia browse` on the target Mac (§2), including authenticated work and checking an existing login.
-- **Native app or desktop:** the Mac's native computer-use tool (§4).
+- **Native app or desktop:** `ardia computer` on the target Mac; another computer-use tool only when Ardia can't do the step (§4).
 - **Public page:** search or fetch. If it's refused, empty or needs JavaScript, open it with §2's command before calling it unreadable. Prefer a dedicated connector or CLI when it performs the exact operation and the user didn't request a browser.
 
 Honor a named browser, a required harness route or a task that needs an isolated preview. A preview cannot verify a user's signed-in session.
@@ -75,12 +75,14 @@ For an authorized sign-in:
 
 ## 4. Native apps
 
-Codex can use its native computer-use plugin; Claude can discover its desktop tool
-with `ToolSearch`. Follow the tool's first-use instructions. When an operation moves
+Use `~/.local/bin/ardia computer` on the target Mac when `ardia computer permissions status`
+shows both permissions on; the `cua-driver` skill covers its commands. When an operation moves
 to a website, switch to §2. Preserve existing windows; close only your own.
 
-Without a native tool, over SSH, or on a screen other agents drive through `darma cu`
-(its queue covers only its own callers), run this on the **target Mac**:
+If Ardia isn't set up there or can't do the step, use the harness's native computer-use tool
+(Codex's plugin; for Claude, `ToolSearch`) and follow its first-use instructions. Without one,
+over SSH, or on a screen other agents drive through `darma cu` (its queue covers only its own
+callers), run this on the **target Mac**:
 
 ```sh
 ~/.local/bin/darma cu --timeout-secs 90 '<bounded GUI task>'

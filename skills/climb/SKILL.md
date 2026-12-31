@@ -5,6 +5,8 @@ description: "Run an iterative hill climb: repeated optimization toward an outco
 
 # Climb toward an outcome
 
+When "good" is too fuzzy to measure, use `quantify` first.
+
 ## Agree on the experiment
 
 Identify the outcome, who or what determines it, the real alternative (including doing nothing) and the conditions of use. Preserve the original. Choose the **whole unit that succeeds or fails**. Coupled parts can change together. Use component checks to diagnose failures. Select and restore whole versions.
